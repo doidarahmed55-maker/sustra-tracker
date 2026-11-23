@@ -1551,10 +1551,31 @@ function initSupabase(url, key){
       eq:function(c,v){_f.push(c+'=eq.'+encodeURIComponent(v));return o;},
       neq:function(c,v){_f.push(c+'=neq.'+encodeURIComponent(v));return o;},
       then:function(res,rej){
-        var q='/rest/v1/'+tbl+'?select='+_s+(_f.length?'&'+_f.join('&'):'')+(  _ord?'&order='+_ord:'')+(_lim?'&limit='+_lim:'');
-        return api(q,'GET',{Prefer:''}).then(function(r){return r.json().then(function(d){
-          return r.ok?{data:_sing?(Array.isArray(d)?d[0]:d):d,error:null}:{data:null,error:{message:d.message||d.hint||JSON.stringify(d)}};
-        });}).then(res,rej);
+        if(_sing||_lim){
+          var q='/rest/v1/'+tbl+'?select='+_s+(_f.length?'&'+_f.join('&'):'')+(  _ord?'&order='+_ord:'')+(_lim?'&limit='+_lim:'');
+          return api(q,'GET',{Prefer:''}).then(function(r){return r.json().then(function(d){
+            return r.ok?{data:_sing?(Array.isArray(d)?d[0]:d):d,error:null}:{data:null,error:{message:d.message||d.hint||JSON.stringify(d)}};
+          });}).then(res,rej);
+        }
+        // Whole-table read: the server returns at most ~1000 rows per request (Supabase max-rows),
+        // so read it page by page until every row is in. A stable order (… , id) keeps the pages from overlapping.
+        var hasId=(tbl==='drawings'||tbl==='wip_watch');
+        var ord=_ord?(_ord+(hasId?',id.asc':'')):(hasId?'id.asc':null);
+        var base='/rest/v1/'+tbl+'?select='+_s+(_f.length?'&'+_f.join('&'):'')+(ord?'&order='+ord:'');
+        var all=[], first=0, total=null, guard=0;
+        function page(){
+          return api(base+'&offset='+all.length,'GET',{Prefer:'count=exact'}).then(function(r){return r.json().then(function(d){
+            if(!r.ok) return {data:null,error:{message:d.message||d.hint||JSON.stringify(d)}};
+            if(!Array.isArray(d)) d=d?[d]:[];
+            var cr=r.headers&&r.headers.get?r.headers.get('content-range'):null, m=cr?/\/(\d+)\s*$/.exec(cr):null;
+            if(m) total=+m[1];
+            if(!first) first=d.length;
+            Array.prototype.push.apply(all,d);
+            var more=d.length>0&&++guard<200&&(total!==null?all.length<total:d.length>=first);
+            return more?page():{data:all,error:null};
+          });});
+        }
+        return page().then(res,rej);
       },
       insert:function(data){
         return{select:function(){return{single:function(){
