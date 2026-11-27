@@ -915,6 +915,7 @@ html.sk-lt #qaPage .qa-t th.qa-req,html.sk-dk #qaPage .qa-t th.qa-req{background
 .ivk-x{border:0;background:transparent;color:#C0392B;cursor:pointer;font-size:12px;font-weight:800;padding:2px 6px;border-radius:5px}.ivk-x:hover{background:rgba(214,69,69,.14)}
 .ivk-f{margin-inline-start:6px;border:1px solid #1E8449;background:rgba(31,157,85,.12);color:#1E8449;border-radius:6px;padding:1px 7px;font:700 10px inherit;cursor:pointer}
 .ivk-f.off{border-color:#B9770E;background:rgba(243,156,18,.12);color:#B9770E}
+.ivk-pd{font-weight:700;font-size:10px;padding:2px 7px;border-radius:8px}.ivk-pd.p-paid{background:rgba(31,157,85,.14);color:#1E8449}.ivk-pd.p-half{background:rgba(243,156,18,.16);color:#B9770E}.ivk-pd.p-unpaid{background:rgba(214,69,69,.14);color:#C0392B}
 </style>
 </head>
 <body>
@@ -9398,12 +9399,12 @@ function wyApply(list,mk){
   var n=0;
   list.forEach(function(d){ var p=mk(d); if(!p) return; var ch=Object.keys(p).some(function(k){ return String(d[k]===undefined?null:d[k])!==String(p[k]); }); if(ch){ wipSave(d.id,p); n++; } });
   if(list.length>1&&n) showToast('اتعدّل في '+list.length+' لوحة');
-  if(typeof renderRegister==='function') renderRegister();
+  wyEd=null; if(typeof regAfterEdit==='function') regAfterEdit(); else if(typeof renderRegister==='function') renderRegister();
 }
 var wyEd=null;
-function wyEdDone(){ wyEd=null; if(typeof renderRegister==='function') renderRegister(); }
+function wyEdDone(){ wyEd=null; if(typeof regAfterEdit==='function') regAfterEdit(); else if(typeof renderRegister==='function') renderRegister(); }
 document.addEventListener('dblclick',function(e){
-  var td=e.target.closest?e.target.closest('#regBlocks td.wy-c'):null; if(!td||td.querySelector('.wy-ed')) return;
+  var td=e.target.closest?e.target.closest('#regBlocks td.wy-c, #invRowList td.wy-c'):null; if(!td||td.querySelector('.wy-ed')) return;
   var tr=td.closest('tr[data-rid]'); if(!tr) return;
   var id=tr.getAttribute('data-rid'), d=drws.find(function(x){ return String(x.id)===String(id); }); if(!d) return;
   e.preventDefault(); e.stopPropagation();
@@ -9656,7 +9657,7 @@ document.addEventListener('keydown',function(e){
 function invWhy(d){ return invHeldBad(d)?(wipStatus(d)||'NOT STARTED'):''; }
 function invChkPaint(){
   var box=document.getElementById('invRowList'), v=document.getElementById('vInv'); if(!box||!v||v.style.display==='none') return;
-  if(regEd) return;                                         // a cell is being edited
+  if(regEd||(wyEd&&box.querySelector('.wy-ed'))) return;    // a cell is being edited
   var num=parseInt((document.getElementById('invNum')||{}).value); if(isNaN(num)) num=1;
   var rows=sorted().filter(function(d){ return (d.invoice||0)===num; });
   if(!rows.length) return;                                  // base message ("No drawings found…") stays
@@ -9664,7 +9665,7 @@ function invChkPaint(){
   var h='<div class="ivk-h" dir="rtl"><b>'+(num===0?'لوح مش في أي مستخلص':'كل لوح Invoice '+num)+'</b> — '+rows.length+' لوحة'
     +(nOut?' · <span class="ivk-o">'+nOut+' مش داخلة (باللون الأحمر)</span>':'')
     +'<span class="ivk-tip">بيدخل: RECEIVED و DELIVERED و DELIVERED AFTER COMMENTS واللي عليها كومنتات (مكتوب قدامها). مش بيدخل: NOT STARTED و IN PROGRESS و HOLD. اضغط على أي خلية وعدّلها، أو ✕ عشان تطلّع اللوحة من الإنفويس. حدد كذا صف والتعديل يتطبق عليهم كلهم.</span></div>';
-  h+='<table class="ivk-t" dir="ltr"><thead><tr><th>#</th><th>Plot</th><th>Zone</th><th>Level</th><th>Type</th><th>Board Name</th><th>Content</th><th>Status</th><th>By</th><th>Invoice</th><th>In invoice?</th><th></th></tr></thead><tbody>';
+  h+='<table class="ivk-t" dir="ltr"><thead><tr><th>#</th><th>Plot</th><th>Zone</th><th>Level</th><th>Type</th><th>Board Name</th><th>Content</th><th>Status</th><th>By</th><th>Paid</th><th>Typicality %</th><th>Price</th><th>Invoice</th><th>In invoice?</th><th></th></tr></thead><tbody>';
   rows.forEach(function(d,i){
     var note=invNote(d);
     var why=num>0?invWhy(d):'';
@@ -9672,7 +9673,10 @@ function invChkPaint(){
       +'<td data-ek="plot">'+escHtml(d.plot||'-')+'</td><td data-ek="zone">'+escHtml(d.zone||'-')+'</td><td data-ek="level">'+escHtml(d.level||'-')+'</td>'
       +'<td data-ek="type">'+escHtml(d.type||'-')+'</td><td data-ek="name"><b>'+escHtml(d.name||'-')+'</b></td><td data-ek="content">'+escHtml(d.content||'-')+'</td>'
       +'<td data-ek="status"><span class="ivk-st'+(why?' bad':'')+'">'+escHtml(wipStatus(d)||'NOT STARTED')+'</span></td>'
-      +'<td data-ek="by_eng">'+escHtml(d.by_eng||'-')+'</td><td data-ek="invoice">'+(d.invoice||0)+'</td>'
+      +'<td data-ek="by_eng">'+escHtml(d.by_eng||'-')+'</td>'
+      +'<td data-ek="paid"><span class="ivk-pd p-'+(d.paid==='paid'?'paid':d.paid==='half'?'half':'unpaid')+'">'+(d.paid==='paid'?'100% Paid':d.paid==='half'?'50% Paid':'Unpaid')+'</span></td>'
+      +wyCellsHtml(d).replace(/^<td[\s\S]*?<\/td>/,'').replace(/<td class="wy-c/g,'<td data-ek="wy" class="wy-c')
+      +'<td data-ek="invoice">'+(d.invoice||0)+'</td>'
       +'<td class="ivk-in">'+(num===0?'-':why?'&#9940; لأ — '+escHtml(why)+' <button type="button" class="ivk-f" data-id="'+escHtml(String(d.id))+'" title="دخّلها الإنفويس وهي زي ما هي (الـ Status مش هيتغير)">+ دخّلها</button>'
         :'&#10003; داخلة'+(note?' <span class="ivk-nt'+(/open comment|on hold/i.test(note)?' cm':'')+'">'+escHtml(note)+'</span>':'')+(invForce[d.id]?' <button type="button" class="ivk-f off" data-id="'+escHtml(String(d.id))+'" title="رجّعها مستبعدة زي الأول">مدخّلها يدوي ✕</button>':''))+'</td>'
       +'<td>'+(num>0?'<button type="button" class="ivk-x" data-id="'+escHtml(String(d.id))+'" title="طلّع اللوحة دي من Invoice '+num+'">&#10005;</button>':'')+'</td></tr>';
@@ -9717,7 +9721,7 @@ document.addEventListener('click',function(e){
     return x;
   };
   // a change anywhere (or from another device) → the list and the preview follow
-  if(typeof render==='function'){ var r0=render; render=function(){ var y=r0.apply(this,arguments); try{ var v=document.getElementById('vInv'); if(v&&v.style.display!=='none'&&document.getElementById('invRowsArea').style.display!=='none'&&!regEd) loadInvoiceRows(); }catch(e){} return y; }; }
+  if(typeof render==='function'){ var r0=render; render=function(){ var y=r0.apply(this,arguments); try{ var v=document.getElementById('vInv'); if(v&&v.style.display!=='none'&&document.getElementById('invRowsArea').style.display!=='none'&&!regEd&&!(wyEd&&document.querySelector('#invRowList .wy-ed'))) loadInvoiceRows(); }catch(e){} return y; }; }
 })();
 // ══════════════════════════════════════════
 //  ENGINEERS PAYMENT: nothing hidden — under each engineer's statement, his drawings that are NOT counted yet
