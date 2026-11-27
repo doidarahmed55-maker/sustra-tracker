@@ -913,6 +913,8 @@ html.sk-lt #qaPage .qa-t th.qa-req,html.sk-dk #qaPage .qa-t th.qa-req{background
 .ivk-nt{display:inline-block;margin-inline-start:4px;padding:1px 6px;border-radius:8px;font-size:9.5px;font-weight:700;background:rgba(243,156,18,.16);color:#B9770E}
 .ivk-nt.cm{background:rgba(214,69,69,.14);color:#C0392B}
 .ivk-x{border:0;background:transparent;color:#C0392B;cursor:pointer;font-size:12px;font-weight:800;padding:2px 6px;border-radius:5px}.ivk-x:hover{background:rgba(214,69,69,.14)}
+.ivk-f{margin-inline-start:6px;border:1px solid #1E8449;background:rgba(31,157,85,.12);color:#1E8449;border-radius:6px;padding:1px 7px;font:700 10px inherit;cursor:pointer}
+.ivk-f.off{border-color:#B9770E;background:rgba(243,156,18,.12);color:#B9770E}
 </style>
 </head>
 <body>
@@ -3172,15 +3174,17 @@ function invHeldBad(d){
   // out of the invoice: NOT STARTED, IN PROGRESS, HOLD. Everything else (RECEIVED, DELIVERED, DELIVERED AFTER COMMENTS,
   // a drawing with open comments …) goes in — with a note saying what it is, so it can be taken out by hand
   var s=wipStatus(d);
+  if(typeof invForce!=='undefined'&&invForce[d.id]) return false;      // put in by hand (e.g. HOLD at their side but sent for review)
   return s===''||s==='NOT STARTED'||s==='IN PROGRESS'||s==='HOLD';
 }
 // the note shown next to a drawing that is in the invoice (table, summary and printout)
 function invNote(d){
   var s=wipStatus(d), n=[];
+  if(typeof invForce!=='undefined'&&invForce[d.id]&&(s===''||s==='NOT STARTED'||s==='IN PROGRESS'||s==='HOLD')) n.push(s==='HOLD'?'On hold':(s?s.charAt(0)+s.slice(1).toLowerCase():'Not started'));
   if(typeof cmOpen==='function'&&cmOpen(d)) n.push('Open comments');
   if(s==='RECEIVED') n.push('Received');
   else if(s==='DELIVERED AFTER COMMENTS') n.push('Delivered after comments');
-  else if(s&&s!=='DELIVERED') n.push(s.charAt(0)+s.slice(1).toLowerCase());
+  else if(s&&s!=='DELIVERED'&&s!=='HOLD'&&s!=='IN PROGRESS'&&s!=='NOT STARTED') n.push(s.charAt(0)+s.slice(1).toLowerCase());
   return n.join(' · ');
 }
 function loadInvoiceRows(){
@@ -9239,7 +9243,7 @@ document.addEventListener('dblclick',function(e){
     if(spec.date) patchV=v||null;
     else if(spec.opts){ var m=spec.opts.filter(function(o){ return o[1]===v; })[0]; patchV=m?m[0]:(d.paid||'unpaid'); }
     else if(spec.k==='by_eng') patchV=v.split(',').map(function(x){ return normalize(x); }).filter(Boolean).map(function(n){ var r=engResolve?engResolve(n):n, k=wipEngKnown?wipEngKnown(r):null; return k!==null&&k!==undefined?k:r; }).filter(function(n,i,a){ return a.indexOf(n)===i; }).join(',');
-    else if(spec.int){ patchV=parseInt(wn(v),10); if(isNaN(patchV)||patchV<0) patchV=d[spec.k]||0; }
+    else if(spec.int){ var tv=wn(v).replace(/^inv-?/i,''); patchV=tv===''?0:parseInt(tv,10); if(isNaN(patchV)||patchV<0) patchV=d[spec.k]||0; }   // empty = out of any invoice
     else { patchV=wn(v); if(spec.up) patchV=patchV.toUpperCase(); }
     var old=spec.date?(wipIso(d[spec.k])||null):spec.opts?(d.paid||'unpaid'):spec.int?(d[spec.k]||0):wn(d[spec.k]);
     regCbHide();
@@ -9669,7 +9673,8 @@ function invChkPaint(){
       +'<td data-ek="type">'+escHtml(d.type||'-')+'</td><td data-ek="name"><b>'+escHtml(d.name||'-')+'</b></td><td data-ek="content">'+escHtml(d.content||'-')+'</td>'
       +'<td data-ek="status"><span class="ivk-st'+(why?' bad':'')+'">'+escHtml(wipStatus(d)||'NOT STARTED')+'</span></td>'
       +'<td data-ek="by_eng">'+escHtml(d.by_eng||'-')+'</td><td data-ek="invoice">'+(d.invoice||0)+'</td>'
-      +'<td class="ivk-in">'+(num===0?'-':why?'&#9940; لأ — '+escHtml(why):'&#10003; داخلة'+(note?' <span class="ivk-nt'+(/open comment/i.test(note)?' cm':'')+'">'+escHtml(note)+'</span>':''))+'</td>'
+      +'<td class="ivk-in">'+(num===0?'-':why?'&#9940; لأ — '+escHtml(why)+' <button type="button" class="ivk-f" data-id="'+escHtml(String(d.id))+'" title="دخّلها الإنفويس وهي زي ما هي (الـ Status مش هيتغير)">+ دخّلها</button>'
+        :'&#10003; داخلة'+(note?' <span class="ivk-nt'+(/open comment|on hold/i.test(note)?' cm':'')+'">'+escHtml(note)+'</span>':'')+(invForce[d.id]?' <button type="button" class="ivk-f off" data-id="'+escHtml(String(d.id))+'" title="رجّعها مستبعدة زي الأول">مدخّلها يدوي ✕</button>':''))+'</td>'
       +'<td>'+(num>0?'<button type="button" class="ivk-x" data-id="'+escHtml(String(d.id))+'" title="طلّع اللوحة دي من Invoice '+num+'">&#10005;</button>':'')+'</td></tr>';
   });
   h+='</tbody></table>';
@@ -9741,6 +9746,30 @@ document.addEventListener('click',function(e){
     return h;
   };
 })();
+// ── a drawing put into the invoice by hand while it stays HOLD (or IN PROGRESS…) here — kept in the tracker DB ──
+//    wip_watch row: project_id='__INVIN__', plot = drawing id
+var IVF_KEY='__INVIN__', invForce={}, invForceRows={};
+async function invForceLoad(){
+  try{ var r=await supabase.from('wip_watch').select('*').eq('project_id',IVF_KEY); if(r.error) return;
+    invForce={}; invForceRows={}; (r.data||[]).forEach(function(x){ var id=wn(x.plot); if(id){ invForce[id]=true; invForceRows[id]=x.id; } }); }catch(e){}
+}
+async function invForceSet(id,on){
+  id=String(id);
+  if(on){ if(invForce[id]) return; invForce[id]=true; try{ var ins=await supabase.from('wip_watch').insert({project_id:IVF_KEY,plot:id,level:'1',created_by:wipMe()}).select().single(); if(!ins.error&&ins.data) invForceRows[id]=ins.data.id; else { delete invForce[id]; showToast('خطأ — ماتحفظش',true); } }catch(e){ delete invForce[id]; } }
+  else { if(!invForce[id]) return; var rid=invForceRows[id]; delete invForce[id]; delete invForceRows[id]; if(rid) try{ await supabase.from('wip_watch').delete().eq('id',rid); }catch(e){} }
+}
+(function(){ if(typeof goInvoice==='function'){ var g0=goInvoice; goInvoice=function(){ var x=g0.apply(this,arguments); invForceLoad().then(function(){ var ia=document.getElementById('invRowsArea'); if(ia&&ia.style.display!=='none') loadInvoiceRows(); }); return x; }; } })();
+(function(){ if(typeof splitLoad==='function'){ var s0=splitLoad; splitLoad=async function(){ var x=await s0.apply(this,arguments); await invForceLoad(); return x; }; } })();
+document.addEventListener('click',async function(e){
+  var b=e.target.closest?e.target.closest('#invRowList .ivk-f'):null; if(!b) return;
+  e.stopPropagation();
+  var id=b.getAttribute('data-id'), on=!b.classList.contains('off'), ids=[id];
+  if(typeof skSel!=='undefined'&&skSel[id]&&skSelIds().length>1) ids=skSelIds();
+  b.disabled=true;
+  for(var i=0;i<ids.length;i++) await invForceSet(ids[i],on);
+  showToast(on?'✓ اتدخّلت الإنفويس'+(ids.length>1?' ('+ids.length+' لوحة)':'')+' — الـ Status زي ما هو':'✓ رجعت مستبعدة');
+  if(typeof loadInvoiceRows==='function') loadInvoiceRows();
+},true);
 // ══════════════════════════════════════════
 //  START
 // ══════════════════════════════════════════
