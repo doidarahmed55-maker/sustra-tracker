@@ -837,6 +837,59 @@ html.sk-dk .cm-fx{background:var(--card2);border-color:rgba(183,148,246,.4);colo
 }@media screen{html.sk-lt #regBlocks tbody td .reg-ed,html.sk-dk #regBlocks tbody td .reg-ed{width:100%;min-width:70px;border:1.5px solid var(--brand,#167E75);border-radius:6px;padding:5px 7px;font:inherit;font-size:11.5px;background:var(--card);color:var(--tx)}html.sk-lt #regBlocks tbody td,html.sk-dk #regBlocks tbody td{cursor:cell}html.sk-lt #regBlocks tbody td:first-child,html.sk-dk #regBlocks tbody td:first-child,html.sk-lt #regBlocks tbody td:last-child,html.sk-dk #regBlocks tbody td:last-child{cursor:default}
 }@media screen{html.sk-lt .qa-ctx,html.sk-dk .qa-ctx{position:fixed;z-index:10060;background:var(--card);border:1px solid var(--ln2);border-radius:10px;padding:5px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;min-width:172px}html.sk-lt .qa-ctx button,html.sk-dk .qa-ctx button{border:0;background:transparent;color:var(--tx);border-radius:7px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:right;white-space:nowrap}html.sk-lt .qa-ctx button:hover,html.sk-dk .qa-ctx button:hover{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brandT)}html.sk-lt .qa-ra .qa-ins,html.sk-dk .qa-ra .qa-ins{color:var(--brandT);font-weight:900}
 }}</style>
+<style id="wyCss">
+/* selection: no floating box — edits go to every selected row */
+#bkBar{display:none!important}
+.bk-all{margin:0 5px 0 0;vertical-align:middle;cursor:pointer;accent-color:var(--brand,#167E75)}
+/* WADI YAMM: Code · Typicality % · Price */
+.wy-h{background:#1F4E5F!important;color:#fff!important}
+td.wy-c{text-align:center;cursor:cell;white-space:nowrap}
+.wy-e{color:var(--tx3,#999)}
+.wy-cd{display:inline-block;min-width:22px;padding:2px 7px;border-radius:6px;font-weight:800;font-size:11px;background:#EAECEE;color:#4E5762}
+.wy-cd.c-A{background:#D5F5E3;color:#1E8449}.wy-cd.c-B{background:#FCF3CF;color:#9A7D0A}.wy-cd.c-C{background:#FADBD8;color:#B03A2E}.wy-cd.c-D{background:#E8DAEF;color:#6C3483}
+.wy-tpv{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:11px}
+.wy-tpv.s-S{background:rgba(31,157,85,.16);color:#1E8449;box-shadow:inset 0 0 0 1.5px rgba(31,157,85,.55)}
+.wy-tpv.s-O{background:rgba(214,69,69,.15);color:#C0392B;box-shadow:inset 0 0 0 1.5px rgba(214,69,69,.6)}
+.wy-prv{font-weight:700}.wy-prv.man{color:#B9770E}.wy-prv i{font-style:normal;font-size:9px;margin-left:3px;opacity:.8}
+.wy-ed{font:inherit;font-size:11px;padding:3px 5px;border:1.5px solid var(--brand,#167E75);border-radius:5px;background:var(--card,#fff);color:var(--tx,#111)}
+.wy-tpe{display:inline-flex;gap:3px;align-items:center;padding:2px}
+.wy-tpe input{width:58px;font:inherit;font-size:11px;padding:3px 4px;border:1px solid var(--ln2,#ccc);border-radius:4px;background:var(--card,#fff);color:var(--tx,#111)}
+.wy-tpe button{font:700 9.5px inherit;padding:3px 6px;border-radius:4px;cursor:pointer;border:1.5px solid transparent;opacity:.55}
+.wy-tpe button.s-S{background:rgba(31,157,85,.16);color:#1E8449}.wy-tpe button.s-O{background:rgba(214,69,69,.15);color:#C0392B}
+.wy-tpe button.on{opacity:1;border-color:currentColor}
+.wy-tier-w{display:inline-flex;align-items:center;gap:8px;margin-inline-start:auto}
+.wy-leg{font-size:10px;color:var(--tx2,#555);display:inline-flex;align-items:center;gap:4px}
+.wy-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-start:4px}
+.wy-leg i.s-S{background:rgba(31,157,85,.5)}.wy-leg i.s-O{background:rgba(214,69,69,.55)}
+.wy-tier-b{font:700 11px inherit;padding:4px 10px;border-radius:7px;border:1.5px solid #B9770E;background:transparent;color:#B9770E;cursor:pointer}
+.wy-tier-pop{position:absolute;z-index:10050;width:340px;background:var(--card,#fff);color:var(--tx,#111);border:1px solid var(--ln2,#ddd);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:12px 14px;font-size:12px}
+.wy-tier-pop p{margin:5px 0 9px;color:var(--tx2,#555);font-size:11px;line-height:1.5}
+.wt-r{display:flex;gap:5px;align-items:center;margin-bottom:5px}
+.wt-r input{width:70px;padding:5px;font:inherit;border:1px solid var(--ln2,#ccc);border-radius:6px;background:var(--card2,#fafafa);color:var(--tx,#111)}
+.wt-r input[data-k="price"]{width:90px}
+.wt-x{border:0;background:transparent;color:#C0392B;cursor:pointer;font-size:13px}
+.wt-add{border:1px dashed var(--ln2,#bbb);background:transparent;color:var(--brand,#167E75);border-radius:6px;padding:4px 10px;cursor:pointer;font:600 11px inherit}
+.wt-f{display:flex;gap:6px;margin-top:10px}
+/* Work in Progress: zone boxes → floors → tasks */
+#wnNav{margin:0 0 12px}
+.wn-row{display:flex;flex-wrap:wrap;gap:10px}
+.wn-z,.wn-l{position:relative;text-align:left;min-width:190px;flex:0 1 230px;display:flex;flex-direction:column;gap:5px;padding:11px 13px 10px 16px;border-radius:12px;cursor:pointer;font-family:inherit;background:var(--card,#fff);color:var(--tx,#111);border:1.5px solid var(--ln2,#dde);overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
+.wn-z::before,.wn-l::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.wn-z:hover,.wn-l:hover{transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}
+.wn-z.on,.wn-l.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.wn-z .wn-t{font-weight:800;font-size:15px}.wn-l .wn-t{font-weight:800;font-size:13px}
+.wn-t small{display:block;font-size:9.5px;font-weight:700;color:var(--tx3,#888);letter-spacing:.04em}
+.wn-s{font-size:10.5px;color:var(--tx2,#666)}
+.wn-p{display:flex;align-items:center;gap:7px}.wn-p b{font-size:12px;min-width:34px}
+.wn-p i{flex:1;height:6px;border-radius:4px;background:var(--ln,#eee);overflow:hidden}.wn-p u{display:block;height:100%;background:var(--c)}
+.wn-n{display:flex;flex-wrap:wrap;gap:4px}.wn-n em{font-style:normal;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:9px;background:var(--card2,#f3f3f3);color:var(--tx2,#666)}
+.wn-n em.ip{background:rgba(242,169,59,.18);color:#B9770E}.wn-n em.hd{background:rgba(214,69,69,.14);color:#C0392B}
+.wn-lvh{margin:14px 0 7px;font-size:12px;font-weight:700;color:var(--tx2,#555)}
+.wn-lvs .wn-l{min-width:150px;flex-basis:180px}
+.wn-hint{margin-top:8px;font-size:11.5px;color:var(--tx3,#888)}
+.wip-sec.wn-flash{animation:wnFlash 1.6s ease}
+@keyframes wnFlash{0%,60%{box-shadow:0 0 0 3px var(--brand,#167E75)}100%{box-shadow:none}}
+</style>
 </head>
 <body>
 
@@ -1028,7 +1081,7 @@ User 2:
     <button class="btn bo" onclick="projAsk(this,'Excel Data — داتا أنهي مشروع؟',doXlsData)" title="تصدير Excel">&#8659; Excel Data</button>
     <button class="btn bo" style="border-color:#B7950B;color:#B7950B" onclick="projAsk(this,'Excel Report — أنهي مشروع؟',doXlsReport)" title="Excel Report">&#8659; Excel Report</button>
     <button class="btn" id="invoiceBtn" style="background:#6C3483;color:#fff;display:none" onclick="setCtx('WADI_YAMM');goInvoice()">📋 Orascom Invoice</button>
-    <button class="btn bt" onclick="projAsk(this,'Add Drawing — في أنهي مشروع؟',goAdd)">+ Add Drawing</button>
+    <button class="btn bt" id="topNewTask" onclick="wipTaskOpen()">+ New Task</button>
     <button class="btn" style="background:#6C3483;color:#fff;font-size:10px" onclick="projAsk(this,'Re-Number — أنهي مشروع؟',renumAll)" title="إعادة ترقيم لوحات مشروع">🔢 Re-Number</button>
     <!-- User Badge -->
     <div class="user-badge">
@@ -1123,6 +1176,9 @@ User 2:
 
         <th rowspan="2" class="gm">Paid</th>
         <th rowspan="2" class="gp" data-r="invColHdr" style="display:none;background:#6C3483">Invoice</th>
+        <th rowspan="2" class="gp wy-h" data-r="wyCodeHdr" style="display:none">Code</th>
+        <th rowspan="2" class="gp wy-h" data-r="wyTpHdr" style="display:none">Typicality %</th>
+        <th rowspan="2" class="gp wy-h" data-r="wyPrHdr" style="display:none">Price</th>
         <th rowspan="2" class="gp"></th>
       </tr><tr>
         <th class="gp">Plot</th><th class="gp">Zone</th><th class="gp">Level</th><th class="gp">Type</th>
@@ -2170,6 +2226,7 @@ function renderRegister(){
   // Show/hide invoice column
   var invHdr = document.getElementById('invColHdr');
   if(invHdr) invHdr.style.display = currentProject==='WADI_YAMM'?'':'none';
+  ['wyCodeHdr','wyTpHdr','wyPrHdr'].forEach(function(k){ var e=document.getElementById(k); if(e) e.style.display = currentProject==='WADI_YAMM'?'':'none'; });
   document.getElementById('s0').textContent=tot;
   document.getElementById('s1').textContent=pend;
   document.getElementById('s2').textContent=repl;
@@ -2219,6 +2276,7 @@ function renderRegister(){
         h+='<option value="'+iv+'"'+(inv===iv?' selected':'')+'>'+(iv===0?'No INV':'INV-'+iv)+'</option>';
       }
       h+='</select></td>';
+      h+=wyCellsHtml(d);
     }
     h+='<td><button class="ebt" onclick="goEdit(\''+d.id+'\')">&#9998;</button> <button class="dbt" onclick="delD(\''+d.id+'\')">&#128465;</button></td>';
     h+='</tr>';
@@ -3254,6 +3312,7 @@ var wipTargetCol=null;    // does drawings.target_date exist? true / false once 
 var wipDatesCol=null;     // do drawings.start_date + received_date exist?
 var wipSharesCol=null;    // does drawings.shares exist? (each engineer's share of a shared drawing)
 var wipPriceCol=null;     // does drawings.price exist? (the price of one drawing, instead of its project's)
+var wipCodeCol=null;      // do drawings.code / tp / tp_src / price_manual exist? (WADI YAMM: Code, Typicality %, auto price)
 var wipWatchEpoch=0;      // bumped on every change of the list, so a slower reload is not applied over it
 var WIP_SQL=[
   "-- SUSTRA Drawing Tracker — Work in Progress (safe to run again)",
@@ -3262,6 +3321,10 @@ var WIP_SQL=[
   "alter table drawings add column if not exists received_date date;",
   "alter table drawings add column if not exists shares text;",
   "alter table drawings add column if not exists price numeric;",
+  "alter table drawings add column if not exists code text;",
+  "alter table drawings add column if not exists tp numeric;",
+  "alter table drawings add column if not exists tp_src text;",
+  "alter table drawings add column if not exists price_manual boolean;",
   "",
   "create table if not exists wip_watch (",
   "  id uuid primary key default gen_random_uuid(),",
@@ -3323,6 +3386,7 @@ async function wipLoad(){
   if(wipDatesCol!==true){ p=await wipProbe('start_date,received_date',/start_date|received_date|42703/i); if(p!==null) wipDatesCol=p; }
   if(wipSharesCol!==true){ p=await wipProbe('shares',/shares|42703/i); if(p!==null) wipSharesCol=p; }
   if(wipPriceCol!==true){ p=await wipProbe('price',/price|42703/i); if(p!==null) wipPriceCol=p; }
+  if(wipCodeCol!==true){ p=await wipProbe('code,tp,tp_src,price_manual',/\bcode\b|\btp\b|tp_src|price_manual|42703/i); if(p!==null) wipCodeCol=p; }
   // every project's followed list (rows whose project_id starts with "__" are the page's own settings)
   try{ res=await supabase.from('wip_watch').select('*').order('created_at',{ascending:true}); }
   catch(e){ res={error:{message:'network'}}; }
@@ -3357,13 +3421,14 @@ async function wipPollWatch(){
 // one-time database setup box
 function wipSetupBox(){
   var box=wipEl('wipSetup'); if(!box) return;
-  if(!wipNeedTable&&wipTargetCol!==false&&wipDatesCol!==false&&wipSharesCol!==false&&wipPriceCol!==false){ box.innerHTML=''; return; }
+  if(!wipNeedTable&&wipTargetCol!==false&&wipDatesCol!==false&&wipSharesCol!==false&&wipPriceCol!==false&&wipCodeCol!==false){ box.innerHTML=''; return; }
   var why=[];
   if(wipNeedTable) why.push('قايمة المتابعة محفوظة على المتصفح ده بس لحد ما الجدول يتعمل');
   if(wipTargetCol===false) why.push('عمود Target Date مقفول');
   if(wipDatesCol===false) why.push('تاريخ بداية التاسك وتاريخ الاستلام مش بيتسجلوا (فمعدل الإنتاج مش هيتحسب)');
   if(wipSharesCol===false) why.push('نسبة كل مهندس في اللوحة المشتركة مش هتتحفظ');
   if(wipPriceCol===false) why.push('سعر لوحة معينة (غير سعر المشروع) مش هيتحفظ');
+  if(wipCodeCol===false) why.push('أعمدة Code و Typicality % والسعر الأوتوماتيك في وادي يم مش هتتحفظ');
   box.innerHTML='<div class="wip-setup"><b>&#9881;&#65039; خطوة واحدة في Supabase</b>'
     +'<p>'+why.join(' — ')+'. افتح <b>SQL Editor</b> في Supabase، الصق الكود ده واضغط Run، وبعدين اضغط «تم — افحص تاني».</p>'
     +'<pre id="wipSql" dir="ltr">'+escHtml(WIP_SQL)+'</pre>'
@@ -3375,10 +3440,10 @@ function wipCopySql(){
   catch(e){ showToast('انسخ الكود يدوي',true); }
 }
 async function wipRecheck(){
-  wipTargetCol=null; wipDatesCol=null; wipSharesCol=null; wipPriceCol=null;
+  wipTargetCol=null; wipDatesCol=null; wipSharesCol=null; wipPriceCol=null; wipCodeCol=null;
   await wipLoad(); await wipTeamLoad(); await fetchDrawings();
   wipRegister(); wipRenderAll();
-  if(!wipNeedTable&&wipTargetCol===true&&wipDatesCol===true&&wipSharesCol===true&&wipPriceCol===true) showToast('✓ تمام — كل حاجة جاهزة في التراكر');
+  if(!wipNeedTable&&wipTargetCol===true&&wipDatesCol===true&&wipSharesCol===true&&wipPriceCol===true&&wipCodeCol===true) showToast('✓ تمام — كل حاجة جاهزة في التراكر');
   else showToast('لسه — اتأكد إن الكود اشتغل من غير أخطاء',true);
 }
 
@@ -4727,11 +4792,12 @@ function engOwn(eng,proj){ return projDrws(proj).filter(function(d){ return engH
 function engNum(key,k){ var v=parseInt((engR[key]||{})[k],10); return isNaN(v)?null:v; }
 // one engineer's statement: {list: the drawings, seq: drawing id → his drawing no., total, noDate}
 function engStatement(eng,proj){
-  var key=engRowKey(eng,proj), all=engOwn(eng,proj), r=engDates(), n1=engNum(key,'n1'), n2=engNum(key,'n2'), seq={}, list=[], noDate=0, hold=[];
+  var key=engRowKey(eng,proj), all=engOwn(eng,proj), r=engDates(), n1=engNum(key,'n1'), n2=engNum(key,'n2'), seq={}, list=[], noDate=0, hold=[], notDel=[];
   all.forEach(function(d,i){
     var n=i+1; seq[d.id]=n;
     if((n1!==null&&n<n1)||(n2!==null&&n>n2)||!engBase(d)) return;
     if(wipStatus(d)==='HOLD'){ hold.push(d); return; }   // على HOLD → مش بيدخل أي مستخلص لحد ما يتشال الـ HOLD
+    if(wipStatus(d).indexOf('DELIVERED')!==0){ notDel.push(d); return; }   // لسه ما اتبعتتش (مش Delivered) → مش بتتحسب للمهندس
     if(engDateOk(d,r)) list.push(d);
     else if(!wipIso(d[r.by])) noDate++;
   });
@@ -4739,7 +4805,7 @@ function engStatement(eng,proj){
   // a drawing whose share for him is 0 is "not counted": listed (so it can be put back) but not in his statement
   var pay=list.filter(function(d){ return engShareOf(d,eng)>0; }), nx=list.length-pay.length;
   var pk=engPick[key]||{}, chosen=pay.filter(function(d){ return pk[d.id]; });
-  return {eng:eng,proj:proj,key:key,list:list,nx:nx,chosen:chosen.length?chosen:pay,npick:chosen.length,seq:seq,total:all.length,noDate:noDate,hold:hold,n1:n1,n2:n2};
+  return {eng:eng,proj:proj,key:key,list:list,nx:nx,chosen:chosen.length?chosen:pay,npick:chosen.length,seq:seq,total:all.length,noDate:noDate,hold:hold,notDel:notDel,n1:n1,n2:n2};
 }
 function engRowsOf(eng){ var f=wipEl('efProj'), fj=f?f.value:''; return projList().filter(function(p){ return (!fj||p===fj)&&engOwn(eng,p).length; }); }
 function engRangeText(st){
@@ -4797,11 +4863,11 @@ function engSummary(){
 function engStats(light){
   if(!light) engShareHide();
   var box=wipEl('engSum'); if(!box||!engKeys.length) return;
-  var rows=box.querySelectorAll('.es-row'), tbs=box.querySelectorAll('.es-tb'), all={}, noDate=0, hold=[], r=engDates();
+  var rows=box.querySelectorAll('.es-row'), tbs=box.querySelectorAll('.es-tb'), all={}, noDate=0, hold=[], notDel=0, r=engDates();
   engKeys.forEach(function(rk,i){
     var row=rows[i], eng=rk.eng; if(!row) return;
     var st=engStatement(eng,rk.proj), sub=st.chosen, c=engPaidCount(sub), mo=engMoney(sub,eng), h;
-    sub.forEach(function(d){ all[d.id]=d; }); noDate+=st.noDate; (st.hold||[]).forEach(function(d){ hold.push({d:d,eng:eng,no:st.seq[d.id]}); });
+    sub.forEach(function(d){ all[d.id]=d; }); noDate+=st.noDate; (st.hold||[]).forEach(function(d){ hold.push({d:d,eng:eng,no:st.seq[d.id]}); }); notDel+=(st.notDel||[]).length;
     row.querySelector('[data-k="n2"]').placeholder=st.total||'';
     h='<span class="es-n">من '+st.total+' لوحة ليه ·</span>';
     if(!sub.length) h+='<span class="es-n">مفيش لوحات في المدى ده</span>';
@@ -4822,6 +4888,7 @@ function engStats(light){
   var n=Object.keys(all).length, rt=engRangeText(null), f='';
   wipEl('engRg').textContent=rt; wipEl('engRg').style.display=rt?'':'none';
   if(noDate) f+='<p class="es-warn">'+noDate+' لوحة ملهاش تاريخ '+ENG_DATES[r.by]+'، فمش داخلة في المستخلص. لو عايزها، شيل التاريخ واستخدم رقم اللوحة.</p>';
+  if(notDel) f+='<p class="es-warn">'+notDel+' لوحة لسه مش <b>Delivered</b> — مش محسوبة في المستخلص لحد ما تتبعت.</p>';
   if(hold.length) f+='<p class="es-warn es-hold">&#9888;&#65039; '+hold.length+' لوحة على <b>HOLD</b> مش داخلة المستخلص لحد ما يتشال عنها الـ HOLD: '+hold.map(function(x){ return '<span dir="ltr">'+escHtml(drwNo(x.d.name))+'</span> (#'+x.no+')'; }).join('، ')+'</p>';
   var anyPick=engKeys.some(function(rk){ return engStatement(rk.eng,rk.proj).npick>0; });
   if(n) f+='<div class="es-act"><span>حالة الدفع للـ '+n+' لوحة '+(anyPick?'المحددة':'دي')+':</span>'
@@ -4839,6 +4906,7 @@ function engCardStats(){
   var r=engDates(), m={};
   drws.forEach(function(d){
     if(!engBase(d)||!engDateOk(d,r)) return;
+    if(wipStatus(d).indexOf('DELIVERED')!==0) return;     // only drawings already sent count for the engineer
     var list=(d.by_eng||'Unassigned').split(',').map(function(e){return e.trim();}).filter(Boolean);
     if(!list.length) list=['Unassigned'];
     var shm=engSharesOf(d), pf=d.paid==='paid'?1:d.paid==='half'?0.5:0, pr=engPriceOf(d);
@@ -5202,7 +5270,9 @@ async function engPriceSave(d,v){
   if(old!==null&&old!==''&&v!==null&&+old===v) return;
   d.price=v; dataEpoch++; wipPending++;
   setSyncStatus('loading'); engStats();
-  var res; try{ res=await supabase.from('drawings').update({price:v,updated_at:new Date().toISOString()}).eq('id',d.id); }catch(e){ res={error:e}; }
+  var pat={price:v};
+  if(wipCodeCol===true){ pat.price_manual=v!==null; if(v===null&&typeof wyAuto==='function'&&projOf(d)==='WADI_YAMM'){ var av=wyAuto(d.tp); if(av!==null){ pat.price=av; d.price=av; } } d.price_manual=pat.price_manual; }
+  var res; try{ res=await supabase.from('drawings').update(Object.assign({},pat,{updated_at:new Date().toISOString()})).eq('id',d.id); }catch(e){ res={error:e}; }
   var bad=!res||res.error||!res.data||!res.data.length;
   if(bad) d.price=old;
   wipPending--; dataEpoch++;
@@ -6067,13 +6137,13 @@ async function projLoad(){
     if(!c||typeof c!=='object') return;
     projRows[k]=r.id;
     var base=PROJECT_CONFIG[k]||{filterField:'project_id',filterVal:k,color:PROJ_COLORS[i%PROJ_COLORS.length]};
-    PROJECT_CONFIG[k]=Object.assign({},base,{label:c.label||base.label||k,col1:c.col1||base.col1||'Plot',col2:c.col2||base.col2||'Zone',color:c.color||base.color,price:typeof c.price==='number'?c.price:(base.price===undefined?null:base.price)});
+    PROJECT_CONFIG[k]=Object.assign({},base,{label:c.label||base.label||k,col1:c.col1||base.col1||'Plot',col2:c.col2||base.col2||'Zone',color:c.color||base.color,price:typeof c.price==='number'?c.price:(base.price===undefined?null:base.price),tiers:Array.isArray(c.tiers)?c.tiers:(base.tiers||null)});
   });
 }
 // save a project's settings (label, column names, colour, price of a drawing)
 async function projSave(k,patch){
   var cfg=Object.assign({},PROJECT_CONFIG[k]||{filterField:'project_id',filterVal:k},patch);
-  var data=JSON.stringify({label:cfg.label,col1:cfg.col1,col2:cfg.col2,color:cfg.color,price:typeof cfg.price==='number'?cfg.price:null});
+  var data=JSON.stringify({label:cfg.label,col1:cfg.col1,col2:cfg.col2,color:cfg.color,price:typeof cfg.price==='number'?cfg.price:null,tiers:Array.isArray(cfg.tiers)?cfg.tiers:null});
   if(projDb!==true) return 'جدول المتابعة (wip_watch) مش موجود — اعمل خطوة الـ SQL الأول';
   var res;
   try{
@@ -6765,8 +6835,8 @@ function apInit(){
     nav.appendChild(b);
   });
   // Add Drawing stays in the top bar as the main action
-  var add=Array.prototype.find.call(hr.querySelectorAll('button'),function(x){ return /goAdd/.test(x.getAttribute('onclick')||''); });
-  if(add){ add.innerHTML=apSvg('add')+'<span>Add Drawing</span>'; add.classList.add('ap-add'); hr.appendChild(add); }
+  var add=Array.prototype.find.call(hr.querySelectorAll('button'),function(x){ return /wipTaskOpen/.test(x.getAttribute('onclick')||''); });
+  if(add){ add.innerHTML=apSvg('add')+'<span>New Task</span>'; add.classList.add('ap-add'); hr.appendChild(add); }
   var out=hr.querySelector('.btn-logout');
   if(out){ out.innerHTML=apSvg('out')+'<span class="l">Sign Out</span>'; side.querySelector('.ap-foot').appendChild(out); }
   // the top bar: menu button (phones) + page title
@@ -9146,6 +9216,301 @@ function wipBulkEcho(srcId,field,val,read){
       return ret;
     };
   }
+})();
+// ══════════════════════════════════════════
+//  WADI YAMM register: Code · Typicality % (SUSTRA green / ORASCOM red) · Price (auto from the typicality ranges, editable)
+// ══════════════════════════════════════════
+var WY_CODES=['A','B','C','D'];
+function wyTiers(){ var c=projCfg('WADI_YAMM')||{}; return Array.isArray(c.tiers)?c.tiers:[]; }
+// the price of a typicality % from the ranges (null = no range for it)
+function wyAuto(tp){
+  if(tp===null||tp===undefined||tp===''||isNaN(+tp)) return null;
+  var t=+tp, hit=null;
+  wyTiers().some(function(r){ if(t>=+r.from&&t<=+r.to&&r.price!==null&&r.price!==''&&!isNaN(+r.price)){ hit=+r.price; return true; } return false; });
+  return hit;
+}
+function wyHas(v){ return v!==null&&v!==undefined&&v!==''; }
+// a price typed by hand stays until it is cleared; an old price set before this column existed counts as typed by hand
+function wyIsManual(d){ if(d.price_manual===true) return true; if(d.price_manual===false) return false; return wyHas(d.price)&&!wyHas(d.tp); }
+function wyCellsHtml(d){
+  var code=wn(d.code).toUpperCase(), h='';
+  h+='<td class="wy-c wy-code" title="دبل كليك للتعديل">'+(code?'<span class="wy-cd c-'+escHtml(code.replace(/[^A-Z0-9]/g,''))+'">'+escHtml(code)+'</span>':'<span class="wy-e">-</span>')+'</td>';
+  var src=wn(d.tp_src).toUpperCase()==='ORASCOM'?'O':'S';
+  h+='<td class="wy-c wy-tp" title="دبل كليك للتعديل">'+(wyHas(d.tp)?'<span class="wy-tpv s-'+src+'" title="'+(src==='O'?'ORASCOM — النسبة النهائية':'SUSTRA — نسبتنا')+'">'+engM(+d.tp)+'%</span>':'<span class="wy-e">-</span>')+'</td>';
+  var man=wyIsManual(d);
+  h+='<td class="wy-c wy-pr" title="دبل كليك للتعديل'+(man?' — سعر متكتب يدوي':' — سعر أوتوماتيك من نسبة التطابق')+'">'+(wyHas(d.price)?'<span class="wy-prv'+(man?' man':'')+'">'+engM(+d.price)+(man?'<i>&#9998;</i>':'')+'</span>':'<span class="wy-e">-</span>')+'</td>';
+  return h;
+}
+function wyNeedSql(){
+  if(wipCodeCol===true) return false;
+  showToast('الأعمدة الجديدة محتاجة خطوة الـ SQL — شوف الصندوق اللي في Work in Progress واضغط «تم — افحص تاني»',true);
+  return true;
+}
+// selected rows (checkboxes) take the same change
+function wyTargets(id){
+  var ids=[String(id)];
+  try{ if(typeof skSel!=='undefined'&&skSel[id]&&typeof skSelIds==='function'){ var s=skSelIds(); if(s.length>1) ids=s.map(String); } }catch(e){}
+  return ids.map(function(x){ return drws.find(function(d){ return String(d.id)===x; }); }).filter(Boolean);
+}
+function wyTpPatch(d,tp,src){
+  var p={tp:tp,tp_src:tp===null?null:src};
+  if(!wyIsManual(d)){
+    if(tp===null){ if(wyHas(d.price)) p.price=null; p.price_manual=false; }
+    else { var a=wyAuto(tp); if(a!==null){ p.price=a; p.price_manual=false; } }
+  }
+  return p;
+}
+function wyApply(list,mk){
+  var n=0;
+  list.forEach(function(d){ var p=mk(d); if(!p) return; var ch=Object.keys(p).some(function(k){ return String(d[k]===undefined?null:d[k])!==String(p[k]); }); if(ch){ wipSave(d.id,p); n++; } });
+  if(list.length>1&&n) showToast('اتعدّل في '+list.length+' لوحة');
+  if(typeof renderRegister==='function') renderRegister();
+}
+var wyEd=null;
+function wyEdDone(){ wyEd=null; if(typeof renderRegister==='function') renderRegister(); }
+document.addEventListener('dblclick',function(e){
+  var td=e.target.closest?e.target.closest('#regBlocks td.wy-c'):null; if(!td||td.querySelector('.wy-ed')) return;
+  var tr=td.closest('tr[data-rid]'); if(!tr) return;
+  var id=tr.getAttribute('data-rid'), d=drws.find(function(x){ return String(x.id)===String(id); }); if(!d) return;
+  e.preventDefault(); e.stopPropagation();
+  if(wyNeedSql()) return;
+  wyEd=id;
+  var done=false;
+  if(td.classList.contains('wy-code')){
+    var codes={}; WY_CODES.forEach(function(c){ codes[c]=1; }); drws.forEach(function(x){ var c=wn(x.code).toUpperCase(); if(c) codes[c]=1; });
+    td.innerHTML='<input class="wy-ed" list="wyCodeDl" autocomplete="off" style="width:60px;text-transform:uppercase"/><datalist id="wyCodeDl">'+Object.keys(codes).sort().map(function(c){ return '<option value="'+escHtml(c)+'">'; }).join('')+'</datalist>';
+    var inp=td.querySelector('input'); inp.value=wn(d.code).toUpperCase(); inp.focus(); inp.select();
+    var go=function(){ if(done) return; done=true; var v=wn(inp.value).toUpperCase()||null; wyApply(wyTargets(id),function(){ return {code:v}; }); wyEd=null; };
+    inp.addEventListener('blur',go);
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); go(); } else if(ev.key==='Escape'){ ev.preventDefault(); done=true; wyEdDone(); } });
+  } else if(td.classList.contains('wy-tp')){
+    var src=wn(d.tp_src).toUpperCase()==='ORASCOM'?'ORASCOM':'SUSTRA';
+    td.innerHTML='<div class="wy-ed wy-tpe"><input type="number" min="0" max="100" step="any" placeholder="%"/>'
+      +'<button type="button" data-s="SUSTRA" class="s-S" title="النسبة طالعة مننا (SUSTRA)">SUSTRA</button><button type="button" data-s="ORASCOM" class="s-O" title="النسبة طالعة من أوراسكوم — النهائية">ORASCOM</button></div>';
+    var box=td.querySelector('.wy-tpe'), ti=box.querySelector('input');
+    var paint=function(){ Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){ b.classList.toggle('on',b.getAttribute('data-s')===src); }); };
+    paint(); ti.value=wyHas(d.tp)?+d.tp:''; ti.focus(); ti.select();
+    box.addEventListener('mousedown',function(ev){ if(ev.target.tagName==='BUTTON') ev.preventDefault(); });
+    box.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-s]'); if(!b) return; src=b.getAttribute('data-s'); paint(); ti.focus(); });
+    var go2=function(){
+      if(done) return; done=true;
+      var raw=wn(ti.value), tp=raw===''?null:+raw;
+      if(tp!==null&&(isNaN(tp)||tp<0||tp>100)){ showToast('النسبة لازم تكون من 0 لـ 100',true); wyEdDone(); return; }
+      wyApply(wyTargets(id),function(x){ return wyTpPatch(x,tp,src); }); wyEd=null;
+    };
+    ti.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); go2(); } else if(ev.key==='Escape'){ ev.preventDefault(); done=true; wyEdDone(); } });
+    box.addEventListener('focusout',function(){ setTimeout(function(){ if(!box.contains(document.activeElement)) go2(); },120); });
+  } else if(td.classList.contains('wy-pr')){
+    var av=wyAuto(d.tp);
+    td.innerHTML='<input class="wy-ed" type="number" min="0" step="any" style="width:80px" placeholder="'+(av!==null?'auto '+engM(av):'auto')+'" title="سيبه فاضي = يرجع للسعر الأوتوماتيك من نسبة التطابق"/>';
+    var pi=td.querySelector('input'); pi.value=wyIsManual(d)&&wyHas(d.price)?+d.price:''; pi.focus(); pi.select();
+    var go3=function(){
+      if(done) return; done=true;
+      var raw=wn(pi.value);
+      if(raw!==''&&(isNaN(+raw)||+raw<0)){ showToast('اكتب السعر رقم',true); wyEdDone(); return; }
+      wyApply(wyTargets(id),function(x){
+        if(raw!=='') return {price:+raw,price_manual:true};
+        var a=wyAuto(x.tp); return {price:a,price_manual:false};      // empty → back to automatic
+      });
+      wyEd=null;
+    };
+    pi.addEventListener('blur',go3);
+    pi.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); go3(); } else if(ev.key==='Escape'){ ev.preventDefault(); done=true; wyEdDone(); } });
+  }
+},true);
+// keep the register from redrawing under a cell being edited
+(function(){
+  if(typeof renderRegister!=='function') return;
+  var r0=renderRegister;
+  renderRegister=function(){
+    if(wyEd&&document.querySelector('#regBlocks .wy-ed')) return;
+    var x=r0.apply(this,arguments);
+    try{ wyTierBtn(); }catch(e){}
+    return x;
+  };
+})();
+
+// ── the price ranges (typicality % → price), kept with the project's settings ──
+var wyTierPop=null;
+function wyTierClose(){ if(wyTierPop&&wyTierPop.parentNode) wyTierPop.parentNode.removeChild(wyTierPop); wyTierPop=null; }
+function wyTierBtn(){
+  var b=document.querySelector('#regBlocks .reg-b[data-p="WADI_YAMM"]'); if(!b) return;
+  var chdr=b.querySelector('.chdr'); if(!chdr) return;
+  var t=wyTiers(), w=chdr.querySelector('.wy-tier-w');
+  if(!w){ w=document.createElement('span'); w.className='wy-tier-w'; chdr.appendChild(w); }
+  var html='<span class="wy-leg"><i class="s-S"></i>SUSTRA <i class="s-O"></i>ORASCOM</span><button type="button" class="wy-tier-b" title="أسعار اللوحة حسب نسبة التطابق">&#128176; أسعار التطابق'+(t.length?' ('+t.length+')':' — لسه')+'</button>';
+  if(w.innerHTML!==html){ w.innerHTML=html; w.querySelector('button').onclick=function(e){ e.stopPropagation(); wyTierOpen(this); }; }
+}
+function wyTierRow(r){ return '<div class="wt-r"><input type="number" step="any" data-k="from" placeholder="من %" value="'+(r&&wyHas(r.from)?r.from:'')+'"/><span>→</span><input type="number" step="any" data-k="to" placeholder="لـ %" value="'+(r&&wyHas(r.to)?r.to:'')+'"/><input type="number" step="any" data-k="price" placeholder="السعر" value="'+(r&&wyHas(r.price)?r.price:'')+'"/><button type="button" class="wt-x" title="شيل">&#10005;</button></div>'; }
+function wyTierOpen(btn){
+  wyTierClose();
+  var el=document.createElement('div'); el.className='wy-tier-pop'; el.setAttribute('dir','rtl');
+  var t=wyTiers().slice().sort(function(a,b){ return +a.from-+b.from; });
+  el.innerHTML='<b>سعر اللوحة حسب نسبة التطابق — وادي يم</b><p>كل رينج: من % لحد % (الحدين داخلين) ← السعر. السعر بينزل أوتوماتيك على أي لوحة ليها نسبة، إلا اللي سعرها متعدّل يدوي.</p>'
+    +'<div class="wt-l" dir="ltr">'+(t.length?t.map(wyTierRow).join(''):wyTierRow(null))+'</div>'
+    +'<button type="button" class="wt-add">+ رينج جديد</button>'
+    +'<div class="wt-f"><button type="button" class="btn bt wt-s">حفظ وتطبيق</button><button type="button" class="btn bo wt-c">إلغاء</button></div>';
+  document.body.appendChild(el); wipPlace(el,btn); wyTierPop=el;
+  el.addEventListener('click',async function(e){
+    if(e.target.closest('.wt-x')){ var r=e.target.closest('.wt-r'); if(el.querySelectorAll('.wt-r').length>1) r.parentNode.removeChild(r); else Array.prototype.forEach.call(r.querySelectorAll('input'),function(i){ i.value=''; }); return; }
+    if(e.target.closest('.wt-add')){ el.querySelector('.wt-l').insertAdjacentHTML('beforeend',wyTierRow(null)); return; }
+    if(e.target.closest('.wt-c')){ wyTierClose(); return; }
+    if(e.target.closest('.wt-s')){
+      var rows=[], bad=false;
+      Array.prototype.forEach.call(el.querySelectorAll('.wt-r'),function(r){
+        var g=function(k){ return wn(r.querySelector('[data-k="'+k+'"]').value); }, f=g('from'), to=g('to'), pr=g('price');
+        if(f===''&&to===''&&pr==='') return;
+        if(f===''||to===''||pr===''||isNaN(+f)||isNaN(+to)||isNaN(+pr)||+f>+to){ bad=true; return; }
+        rows.push({from:+f,to:+to,price:+pr});
+      });
+      if(bad){ showToast('كل رينج محتاج: من % ، لـ % ، والسعر (ومن أصغر من لـ)',true); return; }
+      rows.sort(function(a,b){ return a.from-b.from; });
+      var b=e.target.closest('.wt-s'); b.disabled=true;
+      var err=await projSave('WADI_YAMM',{tiers:rows});
+      b.disabled=false;
+      if(err){ showToast('خطأ — الأسعار ماتحفظتش: '+err,true); return; }
+      wyTierClose(); wyTierBtn();
+      await wyReprice();
+    }
+  });
+}
+document.addEventListener('mousedown',function(e){ if(wyTierPop&&!wyTierPop.contains(e.target)&&!(e.target.closest&&e.target.closest('.wy-tier-b'))) wyTierClose(); });
+// after the ranges change: every drawing with an automatic price gets its new price
+async function wyReprice(){
+  if(wipCodeCol!==true){ showToast('✓ الأسعار اتحفظت'); return; }
+  var list=drws.filter(function(d){ return projOf(d)==='WADI_YAMM'&&wyHas(d.tp)&&!wyIsManual(d); }).filter(function(d){ var a=wyAuto(d.tp); return a!==null&&(!wyHas(d.price)||+d.price!==a); });
+  if(!list.length){ showToast('✓ الأسعار اتحفظت'); renderRegister(); return; }
+  dataEpoch++; wipPending++; setSyncStatus('loading');
+  var bad=0, now=new Date().toISOString();
+  for(var i=0;i<list.length;i+=8){
+    await Promise.all(list.slice(i,i+8).map(function(d){
+      var p={price:wyAuto(d.tp),price_manual:false};
+      return supabase.from('drawings').update(Object.assign({},p,{updated_at:now})).eq('id',d.id).then(function(r){ if(r.error||!r.data||!r.data.length){ bad++; return; } Object.assign(d,p); },function(){ bad++; });
+    }));
+  }
+  wipPending--; dataEpoch++; setSyncStatus(bad?'off':'on');
+  render();
+  showToast(bad?'خطأ — '+bad+' لوحة سعرها ماتحدثش':'✓ الأسعار اتحفظت — '+list.length+' لوحة سعرها اتحدث',!!bad);
+}
+
+// ══════════════════════════════════════════
+//  WORK IN PROGRESS by zone: a box per zone → click it for its floors → click a floor for its tasks
+// ══════════════════════════════════════════
+var wnNav=(function(){ try{ var o=JSON.parse(localStorage.getItem('sustra_wip_nav')||'null'); return o&&typeof o==='object'?o:{z:null,l:null}; }catch(e){ return {z:null,l:null}; } })();
+function wnSave(){ try{ localStorage.setItem('sustra_wip_nav',JSON.stringify(wnNav)); }catch(e){} }
+function wnZoneKey(s){ return s.proj+'\u0001'+s.plot+'\u0001'+s.zone; }
+function wnLv(l){ return wn(l).toUpperCase().split(/\s+/).map(function(w){ return (typeof WIP_ORD!=='undefined'&&WIP_ORD[w])||w; }).join(' ')||'(no floor)'; }
+function wnPaint(){
+  var body=wipEl('wipBody'); if(!body) return;
+  var els=body.querySelectorAll(':scope > .wip-sec'), nav=wipEl('wnNav');
+  if(!els.length){ if(nav&&nav.parentNode) nav.parentNode.removeChild(nav); return; }
+  var secs=wipSections(), zones=[], zm={};
+  secs.forEach(function(s){
+    var zk=wnZoneKey(s), z=zm[zk];
+    if(!z){ z=zm[zk]={key:zk,s:s,levels:[],ids:{},rows:[]}; zones.push(z); }
+    z.levels.push(s); s.rows.forEach(function(d){ if(!z.ids[d.id]){ z.ids[d.id]=1; z.rows.push(d); } });
+  });
+  if(wnNav.z&&!zm[wnNav.z]){ wnNav.z=null; wnNav.l=null; }
+  if(!wnNav.z&&zones.length===1) wnNav.z=zones[0].key;
+  var cz=wnNav.z?zm[wnNav.z]:null;
+  if(cz){
+    if(wnNav.l&&!cz.levels.some(function(s){ return s.key===wnNav.l; })) wnNav.l=null;
+    if(!wnNav.l&&cz.levels.length===1) wnNav.l=cz.levels[0].key;
+  } else wnNav.l=null;
+  var many=projList().length>1;
+  var tile=function(cls,data,ttl,sub,rows,color,on){
+    var st=wipStats(rows);
+    return '<button type="button" class="'+cls+(on?' on':'')+'" '+data+' style="--c:'+color+'"><span class="wn-t">'+ttl+'</span><span class="wn-s">'+sub+'</span>'
+      +'<span class="wn-p"><b>'+st.pct+'%</b><i><u style="width:'+st.pct+'%"></u></i></span>'
+      +'<span class="wn-n">'+(st.prog?'<em class="ip">'+st.prog+' In progress</em>':'')+(st.none?'<em>'+st.none+' Not started</em>':'')+(st.hold?'<em class="hd">'+st.hold+' Hold</em>':'')+'</span></button>';
+  };
+  var h='<div class="wn-row">'+zones.map(function(z){
+    var s=z.s, t=(many?'<small>'+escHtml(projLabel(s.proj))+'</small>':'')+escHtml([s.plot,s.zone].filter(Boolean).join(' › ')||'(blank)');
+    return tile('wn-z','data-z="'+escHtml(z.key)+'"',t,z.levels.length+' floor'+(z.levels.length!==1?'s':'')+' · '+z.rows.length+' drawing'+(z.rows.length!==1?'s':''),z.rows,s.color,z.key===wnNav.z);
+  }).join('')+'</div>';
+  if(cz) h+='<div class="wn-lvh">&#9662; '+escHtml([cz.s.plot,cz.s.zone].filter(Boolean).join(' › '))+' — اختار الدور</div><div class="wn-row wn-lvs">'+cz.levels.map(function(s){
+    return tile('wn-l','data-l="'+escHtml(s.key)+'"',escHtml(wnLv(s.level)),s.tables.length+' type'+(s.tables.length!==1?'s':'')+' · '+s.rows.length+' drawing'+(s.rows.length!==1?'s':''),s.rows,s.color,s.key===wnNav.l);
+  }).join('')+'</div>';
+  else h+='<div class="wn-hint">اضغط على أي زون عشان تشوف أدوارها</div>';
+  if(!nav){ nav=document.createElement('div'); nav.id='wnNav'; }
+  if(body.firstChild!==nav) body.insertBefore(nav,body.firstChild);
+  if(nav.innerHTML!==h) nav.innerHTML=h;
+  Array.prototype.forEach.call(els,function(el){ el.style.display=el.getAttribute('data-k')===wnNav.l?'':'none'; });
+}
+document.addEventListener('click',function(e){
+  var z=e.target.closest?e.target.closest('#wnNav .wn-z'):null, l=e.target.closest?e.target.closest('#wnNav .wn-l'):null;
+  if(!z&&!l) return;
+  if(z){ var k=z.getAttribute('data-z'); if(wnNav.z===k){ wnNav.z=null; wnNav.l=null; } else { wnNav.z=k; wnNav.l=null; } }
+  else { var k2=l.getAttribute('data-l'); wnNav.l=wnNav.l===k2?null:k2; }
+  wnSave(); wnPaint();
+  if(l&&wnNav.l){ var sec=Array.prototype.find.call(document.querySelectorAll('#wipBody > .wip-sec'),function(x){ return x.getAttribute('data-k')===wnNav.l; }); if(sec&&sec.scrollIntoView) sec.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+});
+(function(){
+  if(typeof renderWip==='function'){ var a=renderWip; renderWip=function(){ var x=a.apply(this,arguments); try{ wnPaint(); }catch(e){ console.error(e); } return x; }; }
+  if(typeof wipSync==='function'){ var b=wipSync; wipSync=function(){ var x=b.apply(this,arguments); try{ wnPaint(); }catch(e){} return x; }; }
+})();
+// New Task: after saving, go straight to it (its zone → floor → type table) so more drawings can be added there
+(function(){
+  if(typeof wipTaskSave!=='function') return;
+  var s0=wipTaskSave;
+  wipTaskSave=async function(){
+    var before={}; drws.forEach(function(d){ before[d.id]=1; });
+    var x=await s0.apply(this,arguments);
+    try{
+      var nw=drws.filter(function(d){ return !before[d.id]; });
+      if(nw.length&&!wipTaskOn){
+        var d=nw[0], pj=projOf(d), key=pj+'\u0001'+wn(d.plot)+'\u0001'+wn(d.zone)+'\u0001'+wn(d.level);
+        wnNav={z:pj+'\u0001'+wn(d.plot)+'\u0001'+wn(d.zone),l:key}; wnSave();
+        wipOpen[key]=wn(d.type).toUpperCase();
+        if(!wipVisible()) goList(); else renderWip();
+        setTimeout(function(){
+          var sec=Array.prototype.find.call(document.querySelectorAll('#wipBody > .wip-sec'),function(el){ return el.getAttribute('data-k')===key; });
+          if(sec){ sec.scrollIntoView({behavior:'smooth',block:'start'}); sec.classList.add('wn-flash'); setTimeout(function(){ sec.classList.remove('wn-flash'); },1800); }
+        },80);
+      }
+    }catch(e){ console.error(e); }
+    return x;
+  };
+})();
+
+// ══════════════════════════════════════════
+//  SELECTION: a "select all" box in the header of every table; no floating box — edit one selected row and the
+//  change goes to all of them (Esc clears the selection)
+// ══════════════════════════════════════════
+function skRowVisible(tr){ return !tr.classList.contains('cf-hide')&&!tr.classList.contains('rg-hide')&&tr.style.display!=='none'; }
+function skAllEnsure(){
+  Array.prototype.forEach.call(document.querySelectorAll('table'),function(t){
+    var tb=t.tBodies[0]; if(!tb||!tb.querySelector('.bk-ck')) return;
+    var th=t.tHead&&t.tHead.rows[0]&&t.tHead.rows[0].cells[0]; if(!th) return;
+    var a=th.querySelector('.bk-all');
+    if(!a){ a=document.createElement('input'); a.type='checkbox'; a.className='bk-all'; a.title='حدد الكل'; th.insertBefore(a,th.firstChild); }
+    var cks=Array.prototype.filter.call(tb.querySelectorAll('.bk-ck'),function(c){ return skRowVisible(c.closest('tr')); }), n=0;
+    cks.forEach(function(c){ if(c.checked) n++; });
+    a.checked=n>0&&n===cks.length; a.indeterminate=n>0&&n<cks.length;
+  });
+}
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.classList&&e.target.classList.contains('bk-all')?e.target:null; if(!a) return;
+  e.stopPropagation();
+  var t=a.closest('table'), tb=t&&t.tBodies[0]; if(!tb) return;
+  Array.prototype.forEach.call(tb.querySelectorAll('tr'),function(tr){
+    if(!skRowVisible(tr)) return;
+    var id=tr.getAttribute('data-id')||tr.getAttribute('data-rid'); if(!id||!tr.querySelector('.bk-ck')) return;
+    if(a.checked) skSel[id]=true; else delete skSel[id];
+  });
+  skBkPaint();
+},true);
+document.addEventListener('pointerdown',function(e){ if(e.target&&e.target.classList&&e.target.classList.contains('bk-all')) e.stopPropagation(); },true);
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape'||!Object.keys(skSel).length) return;
+  var a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA')) return;
+  skSel={}; skBkPaint();
+});
+(function(){
+  if(typeof skBkSync==='function'){ var s=skBkSync; skBkSync=function(){ var x=s.apply(this,arguments); try{ skAllEnsure(); }catch(e){} return x; }; }
+  if(typeof skMarkRegister==='function'){ var m=skMarkRegister; skMarkRegister=function(){ var x=m.apply(this,arguments); try{ skAllEnsure(); }catch(e){} return x; }; }
+  // a column filter changes which rows "all" means
+  if(typeof cfApply==='function'){ var c=cfApply; cfApply=function(){ var x=c.apply(this,arguments); try{ skAllEnsure(); }catch(e){} return x; }; }
 })();
 // ══════════════════════════════════════════
 //  START
