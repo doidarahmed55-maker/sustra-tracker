@@ -5923,7 +5923,8 @@ window.addEventListener('load',regDragInit);
 var invOpen=false, invFilter='all', invSig='';
 var INV_GROUPS=[['done','Delivered'],['recv','Received'],['prog','In progress'],['hold','Hold'],['none','Not started']];
 function invOn(){ return !!PROJECT_CONFIG.WADI_YAMM; }     // Orascom invoices: WADI YAMM only
-function invMissing(){ return invOn()?projDrws('WADI_YAMM').filter(function(d){ return !(parseInt(d.invoice,10)>0); }):[]; }
+// a drawing is asked about only once an engineer is written against it (a fresh task with nobody on it is not)
+function invMissing(){ return invOn()?projDrws('WADI_YAMM').filter(function(d){ return !(parseInt(d.invoice,10)>0)&&wipEngList(d.by_eng).filter(function(e){ return e&&!/^unassigned$/i.test(e); }).length>0; }):[]; }
 function invSigNow(){ return (invOn()?'1':'0')+invMissing().map(function(d){ return d.id+'|'+wn(d.status)+'|'+wn(d.name)+'|'+wn(d.content)+'|'+wn(d.by_eng); }).join(','); }
 function invNotice(){
   var box=wipEl('invNote'); if(!box) return;
