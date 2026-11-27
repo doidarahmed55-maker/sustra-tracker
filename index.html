@@ -889,6 +889,12 @@ td.wy-c{text-align:center;cursor:cell;white-space:nowrap}
 .wn-hint{margin-top:8px;font-size:11.5px;color:var(--tx3,#888)}
 .wip-sec.wn-flash{animation:wnFlash 1.6s ease}
 @keyframes wnFlash{0%,60%{box-shadow:0 0 0 3px var(--brand,#167E75)}100%{box-shadow:none}}
+.reg-cb{position:absolute;z-index:10060;max-height:260px;overflow:auto;background:var(--card,#fff);color:var(--tx,#111);border:1px solid var(--ln2,#ccd);border-radius:9px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:4px;display:flex;flex-direction:column}
+.reg-cb button{all:unset;display:block;padding:6px 10px;border-radius:6px;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.reg-cb button:hover,.reg-cb button.hi{background:var(--brandS,#E2F1EF);color:var(--brandT,#167E75)}
+.rcb-n{padding:6px 10px;font-size:11px;color:var(--tx3,#888)}
+#regBlocks tbody td{cursor:cell}
+#regBlocks .reg-ed{font:inherit;font-size:11px;padding:3px 6px;border:1.5px solid var(--brand,#167E75);border-radius:5px;background:var(--card,#fff);color:var(--tx,#111);min-width:90px;width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1182,8 +1188,8 @@ User 2:
         <th rowspan="2" class="gp"></th>
       </tr><tr>
         <th class="gp">Plot</th><th class="gp">Zone</th><th class="gp">Level</th><th class="gp">Type</th>
-        <th class="g1">Recv</th><th class="g1">Reply</th><th class="g1">Status</th>
-        <th class="g2">Recv</th><th class="g2">Reply</th><th class="g2">Status</th>
+        <th class="g1" data-cf="Round 1">Recv</th><th class="g1" data-cf="Round 1">Reply</th><th class="g1" data-cf="Round 1">Status</th>
+        <th class="g2" data-cf="Round 2">Recv</th><th class="g2" data-cf="Round 2">Reply</th><th class="g2" data-cf="Round 2">Status</th>
 
       </tr></thead>
       <tbody data-r="tb"></tbody>
@@ -8045,7 +8051,7 @@ function cfBodyWidth(t){
   return bw;
 }
 // a label that is unique even when several columns share a name (e.g. Round 1 › Status vs Round 2 › Status)
-function cfDisp(cols,col){ var lab=cfLabel(col.th); var dup=cols.filter(function(o){ return cfLabel(o.th)===lab; }).length>1; return (dup&&col.group)?col.group+' › '+lab:lab; }
+function cfDisp(cols,col){ var lab=cfLabel(col.th); var dup=cols.filter(function(o){ return cfLabel(o.th)===lab; }).length>1; if(dup&&col.group&&col.group===lab){ var own=Array.prototype.filter.call(col.th.childNodes,function(n){ return !(n.classList&&(n.classList.contains('cf-b')||n.classList.contains('cf-sum'))); }).map(function(n){ return n.textContent; }).join('').replace(/\s+/g,' ').trim(); return lab+' › '+own; } return (dup&&col.group)?col.group+' › '+lab:lab; }
 function cfLabel(th){ return (th.getAttribute('data-cf')||Array.prototype.filter.call(th.childNodes,function(n){ return !(n.classList&&(n.classList.contains('cf-b')||n.classList.contains('cf-sum'))); }).map(function(n){ return n.textContent; }).join('')).replace(/\s+/g,' ').trim(); }
 function cfVal(td){
   if(!td) return '';
@@ -8755,13 +8761,36 @@ function qaFields(proj){
     {k:'content',label:'CONTENT',w:200},
     {k:'status',label:'STATUS',w:150,sel:QA_STATUS},
     {k:'by_eng',label:'BY',w:150}
-  ];
+  ].concat(proj==='WADI_YAMM'&&wipCodeCol===true?[
+    {k:'code',label:'CODE',w:80},
+    {k:'tp',label:'TYPICALITY %',w:110,num:true},
+    {k:'tp_src',label:'% FROM',w:120,sel:['SUSTRA','ORASCOM']},
+    {k:'price',label:'PRICE',w:100,num:true}
+  ]:[]);
 }
-function qaBlank(kind){ return {id:null,_new:true,_kind:kind,plot:'',zone:'',level:'',type:'',name:'',content:'',status:'NOT STARTED',by_eng:''}; }
+// the sheet's extra WADI YAMM columns, as text for the cells
+function qaWyFrom(d,r){ r.code=wn(d.code).toUpperCase(); r.tp=wyHas(d.tp)?String(+d.tp):''; r.tp_src=wn(d.tp_src).toUpperCase()==='ORASCOM'?'ORASCOM':'SUSTRA'; r.price=wyHas(d.price)?String(+d.price):''; r._tp0=r.tp; r._p0=r.price; }
+function qaSigOf(r){ return JSON.stringify([r.plot,r.zone,r.level,r.type,r.name,r.content,r.status,r.by_eng,r._kind,r.code||'',r.tp||'',r.tp&&r.tp_src||'',r.price||'']); }
+function qaNum(v,what){ v=wn(v); if(v==='') return null; if(isNaN(+v)) throw new Error(what+' لازم يكون رقم: '+v); return +v; }
+// price rules in the sheet: a price typed or changed by hand stays; an empty price = automatic from the typicality ranges
+function qaWyPatch(r,patch,d){
+  var tp=qaNum(r.tp,'Typicality %'); if(tp!==null&&(tp<0||tp>100)) throw new Error('Typicality % لازم تكون من 0 لـ 100: '+tp);
+  patch.code=wn(r.code).toUpperCase()||null; patch.tp=tp; patch.tp_src=tp===null?null:(r.tp_src==='ORASCOM'?'ORASCOM':'SUSTRA');
+  var pr=qaNum(r.price,'PRICE'), touched=wn(r.price)!==(r._p0||'');
+  if(touched){ if(pr===null){ patch.price=wyAuto(tp); patch.price_manual=false; } else { patch.price=pr; patch.price_manual=true; } }
+  else {
+    delete patch.price;
+    var manual=d?wyIsManual(d):false;
+    if(!manual&&wn(r.tp)!==(r._tp0||'')){ if(tp===null){ patch.price=null; } else { var a=wyAuto(tp); if(a!==null) patch.price=a; } patch.price_manual=false; }
+  }
+  return patch;
+}
+function qaBlank(kind){ return {id:null,_new:true,_kind:kind,plot:'',zone:'',level:'',type:'',name:'',content:'',status:'NOT STARTED',by_eng:'',code:'',tp:'',tp_src:'SUSTRA',price:'',_tp0:'',_p0:''}; }
 function qaFromD(d){
   var r={id:d.id,_new:false,plot:wn(d.plot),zone:wn(d.zone),level:wn(d.level),type:wn(d.type),name:wn(d.name),content:wn(d.content),status:wn(d.status)||'NOT STARTED',by_eng:wn(d.by_eng)};
   r._kind=(typeof kindOf==='function')?kindOf(d):'';
-  r._orig=JSON.stringify([r.plot,r.zone,r.level,r.type,r.name,r.content,r.status,r.by_eng,r._kind]);
+  qaWyFrom(d,r);
+  r._orig=qaSigOf(r);
   return r;
 }
 function qaOpen(proj,kind,onlyIds){
@@ -8783,11 +8812,12 @@ function qaOpen(proj,kind,onlyIds){
   document.body.appendChild(el); QA.el=el;
   // suggestions per column: the values entered before in the same column (this project first, then anywhere)
   QA.lists={};
-  ['plot','zone','level','type','content'].forEach(function(f){
+  ['plot','zone','level','type','content','code'].forEach(function(f){
     var seen={}, arr=[], push=function(d){ var v=wn(d[f]); if(v&&!seen[v.toLowerCase()]){ seen[v.toLowerCase()]=1; arr.push(v); } };
     drws.filter(function(d){ return projOf(d)===proj; }).forEach(push); drws.forEach(push);
     QA.lists[f]=arr.slice(0,120);
   });
+  if(QA.lists.code) WY_CODES.forEach(function(c){ if(QA.lists.code.indexOf(c)<0) QA.lists.code.push(c); });
   var dls=document.createElement('div'); dls.style.display='none';
   dls.innerHTML=Object.keys(QA.lists).map(function(f){ return '<datalist id="qal_'+f+'">'+QA.lists[f].map(function(v){ return '<option value="'+escHtml(v)+'"></option>'; }).join('')+'</datalist>'; }).join('');
   el.appendChild(dls);
@@ -8867,7 +8897,7 @@ function qaRead(){
     r._ck=!!(tr.querySelector('.qa-row-ck')||{}).checked;
   });
 }
-function qaChanged(r){ if(r._new) return !!wn(r.name); return r._orig!==JSON.stringify([r.plot,r.zone,r.level,r.type,r.name,r.content,r.status,r.by_eng,r._kind]); }
+function qaChanged(r){ if(r._new) return !!wn(r.name); return r._orig!==qaSigOf(r); }
 function qaPaint(){
   var tb=QA.el.querySelector('tbody'), fs=QA.fs, ks=QA.ks, nn=0;
   tb.innerHTML=QA.rows.map(function(r,i){
@@ -8976,7 +9006,9 @@ async function qaSave(){
     // edits to existing drawings
     for(var i=0;i<upd.length;i++){
       var r=upd[i], patch={updated_at:new Date().toISOString()};
-      fs.forEach(function(c){ patch[c.k]=c.k==='type'?wn(r[c.k]).toUpperCase():(c.k==='by_eng'?normalize(r[c.k]||''):wn(r[c.k])); });
+      var d0=drws.find(function(x){ return x.id===r.id; });
+      fs.forEach(function(c){ if(c.k==='code'||c.k==='tp'||c.k==='tp_src'||c.k==='price') return; patch[c.k]=c.k==='type'?wn(r[c.k]).toUpperCase():(c.k==='by_eng'?normalize(r[c.k]||''):wn(r[c.k])); });
+      if(proj==='WADI_YAMM'&&wipCodeCol===true) qaWyPatch(r,patch,d0);
       var res=await supabase.from('drawings').update(patch).eq('id',r.id);
       if(res.error) throw new Error(res.error.message);
       var d=drws.find(function(x){ return x.id===r.id; }); if(d) Object.assign(d,patch);
@@ -8987,6 +9019,7 @@ async function qaSave(){
     if(ins.length){
       var base=0; drws.forEach(function(d){ if(projOf(d)===proj) base=Math.max(base,d.num||0); });
       var recs=ins.map(function(r,ix){ return {num:base+ix+1,project_id:proj,plot:wn(r.plot),name:wn(r.name),zone:wn(r.zone),level:wn(r.level),type:wn(r.type).toUpperCase(),content:wn(r.content),status:wn(r.status)||'NOT STARTED',ns:false,by_eng:normalize(r.by_eng||''),paid:'unpaid',notes:'',link:'',r1r:null,r1p:null,r1nc:false,r2r:null,r2p:null,r2nc:false,r3r:null,r3p:null,r3nc:false}; });
+      if(proj==='WADI_YAMM'&&wipCodeCol===true) recs.forEach(function(rec,ix){ var p=qaWyPatch(ins[ix],{},null); if(p.price===undefined){ var a=wyAuto(p.tp); p.price=a; p.price_manual=false; } Object.assign(rec,p); });
       var res2=await supabase.from('drawings').insertMany(recs);
       if(res2.error) throw new Error(res2.error.message);
       var made=res2.data||[]; made.forEach(function(d){ drws.push(d); });
@@ -9104,10 +9137,39 @@ function qaNameAttach(inp,i){
 //  INLINE EDIT in the Drawing Register — double-click a cell to edit it in place (no need for "Modify").
 //  Covers the everyday columns; dates / rounds / paid stay on their own controls.
 // ══════════════════════════════════════════
-var REG_EDIT={1:{k:'plot'},2:{k:'zone'},3:{k:'level'},4:{k:'type'},5:{k:'name'},6:{k:'content'},7:{k:'status',sel:1},8:{k:'by_eng'}};
-var regEd=null;
-function regEditCancel(){ if(regEd){ regEd=null; if(typeof renderRegister==='function') renderRegister(); } }
+var REG_EDIT={1:{k:'plot',ls:1},2:{k:'zone',ls:1},3:{k:'level',ls:1},4:{k:'type',ls:1,up:1},5:{k:'name'},6:{k:'content',ls:1},7:{k:'status',ls:1,up:1},8:{k:'by_eng',ls:1,multi:1},
+  9:{k:'r1r',date:1},10:{k:'r1p',date:1},12:{k:'r2r',date:1},13:{k:'r2p',date:1},15:{k:'paid',opts:[['unpaid','Unpaid'],['half','50% Paid'],['paid','100% Paid']]}};
+var regEd=null, regCb=null;
+function regEditCancel(){ if(regEd){ regEd=null; regCbHide(); if(typeof renderRegister==='function') renderRegister(); } }
 function regCellIndex(td){ var tr=td.parentNode, c=0; for(var i=0;i<tr.cells.length;i++){ if(tr.cells[i]===td) return c; c+=tr.cells[i].colSpan||1; } return -1; }
+// the choices of a column: what this project already has in it (most used first), plus the fixed ones
+function regChoices(spec,d){
+  if(spec.opts) return spec.opts.map(function(o){ return o[1]; });
+  var cnt={}, add=function(v,n){ v=wn(v); if(!v) return; var k=spec.up?v.toUpperCase():v; cnt[k]=(cnt[k]||0)+(n||1); };
+  if(spec.k==='status') (typeof WIP_STATUSES!=='undefined'?WIP_STATUSES:[]).forEach(function(s){ add(s,1000); });
+  if(spec.k==='by_eng'){ (engNames||[]).forEach(function(n){ add(n,0); }); drws.forEach(function(x){ wipEngList(x.by_eng).forEach(function(n){ add(n); }); }); }
+  else { var pj=projOf(d); drws.forEach(function(x){ if(projOf(x)===pj) add(x[spec.k]); }); }
+  return Object.keys(cnt).sort(function(a,b){ return cnt[b]-cnt[a]||a.localeCompare(b,undefined,{numeric:true}); });
+}
+function regCbHide(){ if(regCb&&regCb.box.parentNode) regCb.box.parentNode.removeChild(regCb.box); regCb=null; }
+function regCbPaint(){
+  if(!regCb) return; var inp=regCb.inp, all=regCb.all;
+  var q=regCb.multi?(inp.value.split(',').pop()||'').trim():inp.value.trim();
+  var list=(!regCb.typed||!q)?all:all.filter(function(o){ return o.toLowerCase().indexOf(q.toLowerCase())>=0; });
+  list=list.slice(0,60); regCb.list=list; if(regCb.hi>=list.length) regCb.hi=-1;
+  regCb.box.innerHTML=list.length?list.map(function(o,i){ return '<button type="button" data-i="'+i+'" class="'+(i===regCb.hi?'hi':'')+'" dir="auto">'+escHtml(o)+'</button>'; }).join(''):'<div class="rcb-n">مش موجودة في القايمة — Enter يحفظ اللي كتبته</div>';
+  var rc=inp.getBoundingClientRect(), w=Math.max(rc.width,200);
+  regCb.box.style.minWidth=w+'px'; regCb.box.style.left=Math.max(6,Math.min(rc.left,document.documentElement.clientWidth-w-6))+window.pageXOffset+'px';
+  var top=rc.bottom+3; if(top+regCb.box.offsetHeight>window.innerHeight-6&&rc.top-regCb.box.offsetHeight-3>0) top=rc.top-regCb.box.offsetHeight-3;
+  regCb.box.style.top=top+window.pageYOffset+'px';
+}
+function regCbPick(i,commit){
+  if(!regCb) return; var o=regCb.list[i], inp=regCb.inp; if(o===undefined) return;
+  if(regCb.multi){ var parts=inp.value.split(','); parts.pop(); parts=parts.map(function(x){ return x.trim(); }).filter(Boolean); if(parts.indexOf(o)<0) parts.push(o); inp.value=parts.join(', '); }
+  else inp.value=o;
+  regCb.typed=false; regCb.hi=-1;
+  if(regCb.multi){ inp.focus(); regCbPaint(); } else commit();
+}
 document.addEventListener('dblclick',function(e){
   var td=e.target.closest?e.target.closest('#regBlocks tbody td'):null; if(!td) return;
   var tr=td.closest('tr[data-rid]'); if(!tr) return;
@@ -9115,35 +9177,64 @@ document.addEventListener('dblclick',function(e){
   var ci=regCellIndex(td), spec=REG_EDIT[ci]; if(!spec) return;
   var id=tr.getAttribute('data-rid'), d=drws.find(function(x){ return String(x.id)===String(id); }); if(!d) return;
   e.preventDefault();
+  regCbHide();
   regEd={id:id,k:spec.k};
-  var cur=wn(d[spec.k]), ed;
-  if(spec.sel){
-    ed=document.createElement('select'); ed.className='reg-ed';
-    (typeof WIP_STATUSES!=='undefined'?WIP_STATUSES:['NOT STARTED','IN PROGRESS','RECEIVED','DELIVERED','DELIVERED AFTER COMMENTS','HOLD']).forEach(function(o){ var op=document.createElement('option'); op.textContent=o; if(o===(cur||'NOT STARTED')) op.selected=true; ed.appendChild(op); });
-  } else {
-    ed=document.createElement('input'); ed.className='reg-ed'; ed.type='text'; ed.value=cur; ed.setAttribute('autocomplete','off');
+  var cur, ed=document.createElement('input');
+  ed.className='reg-ed'; ed.setAttribute('autocomplete','off');
+  if(spec.date){ ed.type='date'; cur=wipIso(d[spec.k])||''; }
+  else if(spec.opts){ ed.type='text'; ed.readOnly=true; var pv0=(d.paid||'unpaid'); cur=(spec.opts.filter(function(o){ return o[0]===pv0; })[0]||spec.opts[0])[1]; ed.style.cursor='pointer'; }
+  else { ed.type='text'; cur=wn(d[spec.k]); }
+  ed.value=cur;
+  td.textContent=''; td.appendChild(ed); ed.focus(); if(!spec.date&&!spec.opts) try{ ed.select(); }catch(x){}
+  if(spec.ls||spec.opts){
+    var box=document.createElement('div'); box.className='reg-cb'; document.body.appendChild(box);
+    regCb={box:box,inp:ed,all:regChoices(spec,d),multi:!!spec.multi,typed:false,hi:-1,list:[]};
+    box.addEventListener('mousedown',function(ev){ ev.preventDefault(); });
+    box.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-i]'); if(b) regCbPick(+b.getAttribute('data-i'),commit); });
+    regCbPaint();
+    ed.addEventListener('input',function(){ if(regCb){ regCb.typed=true; regCb.hi=-1; regCbPaint(); } });
   }
-  td.textContent=''; td.appendChild(ed); ed.focus(); if(ed.select) try{ ed.select(); }catch(x){}
   var done=false;
   function commit(){
     if(done) return; done=true;
-    var v=ed.value; if(spec.k==='type') v=wn(v).toUpperCase(); else if(spec.k==='by_eng') v=normalize(v); else v=wn(v);
-    if(v!==cur&&typeof wipSave==='function'){
-      // Bulk edit: if several rows are selected (checkbox) and this row is one of them,
-      // apply the same change to ALL selected rows — silently, no prompt.
-      // NAME/number stays per-row (unique), so it never propagates.
+    var v=ed.value, patchV;
+    if(spec.date) patchV=v||null;
+    else if(spec.opts){ var m=spec.opts.filter(function(o){ return o[1]===v; })[0]; patchV=m?m[0]:(d.paid||'unpaid'); }
+    else if(spec.k==='by_eng') patchV=v.split(',').map(function(x){ return normalize(x); }).filter(Boolean).map(function(n){ var r=engResolve?engResolve(n):n, k=wipEngKnown?wipEngKnown(r):null; return k!==null&&k!==undefined?k:r; }).filter(function(n,i,a){ return a.indexOf(n)===i; }).join(',');
+    else { patchV=wn(v); if(spec.up) patchV=patchV.toUpperCase(); }
+    var old=spec.date?(wipIso(d[spec.k])||null):spec.opts?(d.paid||'unpaid'):wn(d[spec.k]);
+    regCbHide();
+    if(spec.k==='name'&&!patchV){ if(wn(d.name)) showToast('اسم اللوحة مينفعش يتمسح',true); regEd=null; if(typeof renderRegister==='function') renderRegister(); return; }
+    if(String(patchV===null?'':patchV)!==String(old===null?'':old)&&typeof wipSave==='function'){
+      // several rows selected (checkbox) and this row is one of them → the same change goes to ALL of them.
+      // The board name/number stays per-row (unique), so it never propagates.
       var ids=[id];
       if(spec.k!=='name' && typeof skSel!=='undefined' && skSel[id] && typeof skSelIds==='function' && skSelIds().length>1){ ids=skSelIds(); }
-      ids.forEach(function(x){ wipSave(x,makePatch(spec.k,v)); });
-      if(ids.length>1 && typeof toast==='function'){ toast('اتعدّل في '+ids.length+' صف'); }
+      ids.forEach(function(x){ var p={}; p[spec.k]=patchV; wipSave(x,p); });
+      if(ids.length>1) showToast('اتعدّل في '+ids.length+' لوحة');
+      if(spec.k==='by_eng'&&typeof saveNewEng==='function'&&patchV) try{ saveNewEng(patchV); }catch(x){}
     }
     regEd=null; if(typeof renderRegister==='function') renderRegister();
   }
-  function makePatch(k,v){ var p={}; p[k]=v; return p; }
-  ed.addEventListener('blur',commit);
-  ed.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); commit(); } else if(ev.key==='Escape'){ ev.preventDefault(); done=true; regEd=null; if(typeof renderRegister==='function') renderRegister(); } });
-  if(spec.sel) ed.addEventListener('change',commit);
+  function cancel(){ done=true; regCbHide(); regEd=null; if(typeof renderRegister==='function') renderRegister(); }
+  ed.addEventListener('blur',function(){ setTimeout(function(){ if(document.activeElement!==ed) commit(); },0); });
+  ed.addEventListener('keydown',function(ev){
+    if(regCb&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ ev.preventDefault(); var n=regCb.list.length; if(!n) return; regCb.hi=ev.key==='ArrowDown'?(regCb.hi+1)%n:(regCb.hi<=0?n-1:regCb.hi-1); regCbPaint(); var hb=regCb.box.querySelector('.hi'); if(hb&&hb.scrollIntoView) hb.scrollIntoView({block:'nearest'}); return; }
+    if(ev.key==='Enter'){ ev.preventDefault(); if(regCb&&regCb.hi>=0){ regCbPick(regCb.hi,commit); if(!spec.multi) return; return; } commit(); }
+    else if(ev.key==='Escape'){ ev.preventDefault(); cancel(); }
+  });
 },true);
+// one click on a cell opens it for editing (no need to double-click, no need for the ✎ button)
+document.addEventListener('click',function(e){
+  var t=e.target; if(!t||!t.closest) return;
+  var td=t.closest('#regBlocks tbody td'); if(!td) return;
+  if(t.closest('a,button,input,select,textarea,label,.rg-grip,.bk-ck,.reg-ed,.wy-ed')) return;
+  if(td.querySelector('.reg-ed,.wy-ed')) return;
+  var sel=window.getSelection&&window.getSelection(); if(sel&&String(sel).length) return;   // selecting text to copy
+  var ev; try{ ev=new MouseEvent('dblclick',{bubbles:true,cancelable:true,view:window}); }catch(x){ return; }
+  td.dispatchEvent(ev);
+});
+window.addEventListener('scroll',function(){ if(regCb) regCbPaint(); },{passive:true});
 // ══════════════════════════════════════════
 //  BULK propagation for the Work-In-Progress grid.
 //  Select several rows (checkbox), then edit ONE cell — the same change
@@ -9512,6 +9603,8 @@ document.addEventListener('keydown',function(e){
   // a column filter changes which rows "all" means
   if(typeof cfApply==='function'){ var c=cfApply; cfApply=function(){ var x=c.apply(this,arguments); try{ skAllEnsure(); }catch(e){} return x; }; }
 })();
+// the Drawing Register starts with Round 1 / Round 2 hidden (once per browser) — the "أعمدة مخفية" bar brings them back
+(function(){ try{ if(localStorage.getItem('sustra_r12_hidden')) return; var h=cfHid('regBlocks'); ['Round 1','Round 2'].forEach(function(x){ if(h.indexOf(x)<0) h.push(x); }); cfHidSet('regBlocks',h); localStorage.setItem('sustra_r12_hidden','1'); }catch(e){} })();
 // ══════════════════════════════════════════
 //  START
 // ══════════════════════════════════════════
