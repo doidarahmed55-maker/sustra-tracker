@@ -921,9 +921,13 @@ html body .wn-z.on,html body .wn-l.on,html body .zc.on,html.sk-lt body #wipBody 
 html.sk-dk body .wn-z.on,html.sk-dk body .wn-l.on,html.sk-dk body .zc.on{background:rgba(240,190,40,.22)!important;border-color:#F2C230!important;box-shadow:0 0 0 2.5px #F2C230 inset!important}
 .wn-z.on::after,.wn-l.on::after,.zc.on::after{content:"\2713";position:absolute;top:7px;right:9px;width:20px;height:20px;border-radius:50%;background:#E0A800;color:#fff;font:800 12px/20px sans-serif;text-align:center}
 .zc{position:relative;overflow:visible!important}.zc.on::after{top:-10px;right:auto;left:-10px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-#regBlocks td.ph-sub{font-weight:700;font-size:10px;white-space:nowrap;background:rgba(46,134,193,.07)!important;color:#1F618D;cursor:cell;vertical-align:top}
+#regBlocks td.ph-sub{font-weight:800;font-size:11px;white-space:nowrap;text-align:center;vertical-align:middle;background:#EAF2F8!important;color:#1F618D;cursor:cell;border-top:0!important;border-bottom:0!important;border-left:2px solid #2E86C1!important;border-right:2px solid #2E86C1!important}
 #regBlocks td.ph-sub.cont span{visibility:hidden}
-#regBlocks td.ph-sub.cont{border-top-color:transparent!important}
+#regBlocks td.ph-sub.ph-first{border-top:2px solid #2E86C1!important}
+#regBlocks td.ph-sub.ph-last{border-bottom:2px solid #2E86C1!important}
+#regBlocks td.ph-sub.ph-show span{display:inline-block;padding:4px 10px;border-radius:7px;background:#fff;box-shadow:0 0 0 1.5px #2E86C1}
+html.sk-dk #regBlocks td.ph-sub{background:rgba(46,134,193,.14)!important}
+html.sk-dk #regBlocks td.ph-sub.ph-show span{background:#1B2631}
 html.sk-dk #regBlocks td.ph-sub{color:#85C1E9}
 .ph-h{background:#1F618D!important;color:#fff!important}
 .ph-imp{margin-inline-start:auto;font:700 12px inherit;padding:6px 14px;border-radius:8px;border:0;background:#2E86C1;color:#fff;cursor:pointer;box-shadow:0 6px 16px -8px rgba(46,134,193,.8)}
@@ -9805,11 +9809,20 @@ function phSubCell(d){ var v=wn(d.plot), s=phSub(v); return '<td class="ph-sub" 
 // "merged" look: the number shows on the first visible row of each villa, the rows under it are joined to it
 function phSubFix(){
   Array.prototype.forEach.call(document.querySelectorAll('#regBlocks .reg-b[data-p="PALM_HILLS"] tbody'),function(tb){
-    var prev=null;
+    // group the visible rows by villa; the number is written once, in the middle row, and the group looks like one cell
+    var groups=[], cur=null;
     Array.prototype.forEach.call(tb.querySelectorAll('tr[data-rid]'),function(tr){
       var td=tr.querySelector('td.ph-sub'); if(!td) return;
+      td.classList.remove('cont','ph-first','ph-last','ph-show');
       if(tr.classList.contains('cf-hide')||tr.classList.contains('rg-hide')||tr.style.display==='none') return;
-      var v=td.getAttribute('data-v'); td.classList.toggle('cont',v===prev); prev=v;
+      var v=td.getAttribute('data-v');
+      if(!cur||cur.v!==v){ cur={v:v,tds:[]}; groups.push(cur); }
+      cur.tds.push(td);
+    });
+    groups.forEach(function(g){
+      var n=g.tds.length;
+      g.tds.forEach(function(td,i){ td.classList.add('cont'); if(i===0) td.classList.add('ph-first'); if(i===n-1) td.classList.add('ph-last'); });
+      var m=g.tds[Math.floor((n-1)/2)]; m.classList.remove('cont'); m.classList.add('ph-show');
     });
   });
 }
