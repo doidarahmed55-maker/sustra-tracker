@@ -921,6 +921,14 @@ html body .wn-z.on,html body .wn-l.on,html body .zc.on,html.sk-lt body #wipBody 
 html.sk-dk body .wn-z.on,html.sk-dk body .wn-l.on,html.sk-dk body .zc.on{background:rgba(240,190,40,.22)!important;border-color:#F2C230!important;box-shadow:0 0 0 2.5px #F2C230 inset!important}
 .wn-z.on::after,.wn-l.on::after,.zc.on::after{content:"\2713";position:absolute;top:7px;right:9px;width:20px;height:20px;border-radius:50%;background:#E0A800;color:#fff;font:800 12px/20px sans-serif;text-align:center}
 .zc{position:relative;overflow:visible!important}.zc.on::after{top:-10px;right:auto;left:-10px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#regBlocks td.ph-sub{font-weight:700;font-size:10px;white-space:nowrap;background:rgba(46,134,193,.07)!important;color:#1F618D;cursor:cell;vertical-align:top}
+#regBlocks td.ph-sub.cont span{visibility:hidden}
+#regBlocks td.ph-sub.cont{border-top-color:transparent!important}
+html.sk-dk #regBlocks td.ph-sub{color:#85C1E9}
+.ph-h{background:#1F618D!important;color:#fff!important}
+.ph-imp{margin-inline-start:auto;font:700 12px inherit;padding:6px 14px;border-radius:8px;border:0;background:#2E86C1;color:#fff;cursor:pointer;box-shadow:0 6px 16px -8px rgba(46,134,193,.8)}
+.ph-imp:disabled{opacity:.7;cursor:wait}
+#regBlocks .reg-b[data-p="PALM_HILLS"] tbody td:nth-child(8){max-width:none!important;white-space:nowrap!important}
 </style>
 </head>
 <body>
@@ -1199,7 +1207,8 @@ User 2:
       <thead><tr>
         <th rowspan="2" class="gp">#</th>
         <th colspan="4" class="gp" style="text-align:center">Project ID</th>
-        <th rowspan="2" class="gs">Board Name</th>
+        <th rowspan="2" class="gs" data-r="nameHdr">Board Name</th>
+        <th rowspan="2" class="gs ph-h" data-r="phSubHdr" style="display:none">Submittal No.</th>
         <th rowspan="2" class="gp">Content</th>
         <th rowspan="2" class="gs">Status</th>
         <th rowspan="2" class="gp">By</th>
@@ -2259,6 +2268,8 @@ function renderRegister(){
   // Show/hide invoice column
   var invHdr = document.getElementById('invColHdr');
   if(invHdr) invHdr.style.display = currentProject==='WADI_YAMM'?'':'none';
+  (function(){ var ph=currentProject==='PALM_HILLS', e=document.getElementById('phSubHdr'); if(e) e.style.display=ph?'':'none';
+    var nh=document.getElementById('nameHdr'); if(nh&&nh.firstChild&&nh.firstChild.nodeType===3) nh.firstChild.nodeValue=ph?'Drawing No.':'Board Name'; })();
   ['wyCodeHdr','wyTpHdr','wyPrHdr'].forEach(function(k){ var e=document.getElementById(k); if(e) e.style.display = currentProject==='WADI_YAMM'?'':'none'; });
   document.getElementById('s0').textContent=tot;
   document.getElementById('s1').textContent=pend;
@@ -2289,6 +2300,7 @@ function renderRegister(){
     h+='<td>'+(d.zone||'-')+'</td><td>'+(d.level||'-')+'</td><td>'+tt+'</td>';
     var nameCell=d.link?'<a class="name-link" href="'+escHtml(d.link)+'" target="_blank" rel="noopener">'+escHtml(d.name)+'</a>':escHtml(d.name);
     h+='<td style="font-weight:600;max-width:170px;white-space:normal">'+nameCell+'</td>';
+    if(currentProject==='PALM_HILLS') h+=phSubCell(d);
     h+='<td style="max-width:120px;white-space:normal;font-size:10px;color:#555">'+(d.content||'-')+'</td>';
     h+='<td>'+stHtml+'</td>';
     var engList_d = (d.by_eng||'').split(',').map(function(e){return e.trim();}).filter(Boolean);
@@ -6185,13 +6197,13 @@ async function projLoad(){
     if(!c||typeof c!=='object') return;
     projRows[k]=r.id;
     var base=PROJECT_CONFIG[k]||{filterField:'project_id',filterVal:k,color:PROJ_COLORS[i%PROJ_COLORS.length]};
-    PROJECT_CONFIG[k]=Object.assign({},base,{label:c.label||base.label||k,col1:c.col1||base.col1||'Plot',col2:c.col2||base.col2||'Zone',color:c.color||base.color,price:typeof c.price==='number'?c.price:(base.price===undefined?null:base.price),tiers:Array.isArray(c.tiers)?c.tiers:(base.tiers||null)});
+    PROJECT_CONFIG[k]=Object.assign({},base,{label:c.label||base.label||k,col1:c.col1||base.col1||'Plot',col2:c.col2||base.col2||'Zone',color:c.color||base.color,price:typeof c.price==='number'?c.price:(base.price===undefined?null:base.price),tiers:Array.isArray(c.tiers)?c.tiers:(base.tiers||null),subm:c.subm&&typeof c.subm==='object'?c.subm:(base.subm||null)});
   });
 }
 // save a project's settings (label, column names, colour, price of a drawing)
 async function projSave(k,patch){
   var cfg=Object.assign({},PROJECT_CONFIG[k]||{filterField:'project_id',filterVal:k},patch);
-  var data=JSON.stringify({label:cfg.label,col1:cfg.col1,col2:cfg.col2,color:cfg.color,price:typeof cfg.price==='number'?cfg.price:null,tiers:Array.isArray(cfg.tiers)?cfg.tiers:null});
+  var data=JSON.stringify({label:cfg.label,col1:cfg.col1,col2:cfg.col2,color:cfg.color,price:typeof cfg.price==='number'?cfg.price:null,tiers:Array.isArray(cfg.tiers)?cfg.tiers:null,subm:cfg.subm&&typeof cfg.subm==='object'?cfg.subm:null});
   if(projDb!==true) return 'جدول المتابعة (wip_watch) مش موجود — اعمل خطوة الـ SQL الأول';
   var res;
   try{
@@ -7723,7 +7735,7 @@ async function cmMark(ids){
 function cmMarkRegister(){
   Array.prototype.forEach.call(document.querySelectorAll('#regBlocks tr[data-rid]'),function(tr){
     var d=drws.find(function(x){ return String(x.id)===tr.getAttribute('data-rid'); }); if(!d) return;
-    var cell=tr.cells[7]; if(!cell) return;
+    var cell=tr.cells[tr.querySelector('td.ph-sub')?8:7]; if(!cell) return;
     var old=cell.querySelector('.cm-b,.cm-btn'); if(old) old.remove();
     var n=cmOpen(d);
     if(n){ cell.insertAdjacentHTML('beforeend',' <span class="cm-b" title="مطلوب فيها كومنتات — Round '+n+'">&#128172; R'+n+'</span>'); return; }
@@ -8799,11 +8811,12 @@ function qaFields(proj){
     {k:'zone',label:c.col2||'Zone',w:110},
     {k:'level',label:'LEVEL',w:130},
     {k:'type',label:'TYPE',w:110},
-    {k:'name',label:'BOARD NAME',w:230,req:true},
-    {k:'content',label:'CONTENT',w:200},
+    {k:'name',label:proj==='PALM_HILLS'?'DRAWING NO.':'BOARD NAME',w:230,req:true}
+  ].concat(proj==='PALM_HILLS'?[{k:'submittal',label:'SUBMITTAL NO.',w:250}]:[]).concat([
+    {k:'content',label:'CONTENT',w:proj==='PALM_HILLS'?300:200},
     {k:'status',label:'STATUS',w:150,sel:QA_STATUS},
     {k:'by_eng',label:'BY',w:150}
-  ].concat(proj==='WADI_YAMM'&&wipCodeCol===true?[
+  ]).concat(proj==='WADI_YAMM'&&wipCodeCol===true?[
     {k:'code',label:'CODE',w:80},
     {k:'tp',label:'TYPICALITY %',w:110,num:true},
     {k:'tp_src',label:'% FROM',w:120,sel:['SUSTRA','ORASCOM']},
@@ -8811,8 +8824,8 @@ function qaFields(proj){
   ]:[]);
 }
 // the sheet's extra WADI YAMM columns, as text for the cells
-function qaWyFrom(d,r){ r.code=wn(d.code).toUpperCase(); r.tp=wyHas(d.tp)?String(+d.tp):''; r.tp_src=wn(d.tp_src).toUpperCase()==='ORASCOM'?'ORASCOM':'SUSTRA'; r.price=wyHas(d.price)?String(+d.price):''; r._tp0=r.tp; r._p0=r.price; }
-function qaSigOf(r){ return JSON.stringify([r.plot,r.zone,r.level,r.type,r.name,r.content,r.status,r.by_eng,r._kind,r.code||'',r.tp||'',r.tp&&r.tp_src||'',r.price||'']); }
+function qaWyFrom(d,r){ r.submittal=projOf(d)==='PALM_HILLS'?phSub(d.plot):''; r.code=wn(d.code).toUpperCase(); r.tp=wyHas(d.tp)?String(+d.tp):''; r.tp_src=wn(d.tp_src).toUpperCase()==='ORASCOM'?'ORASCOM':'SUSTRA'; r.price=wyHas(d.price)?String(+d.price):''; r._tp0=r.tp; r._p0=r.price; }
+function qaSigOf(r){ return JSON.stringify([r.plot,r.zone,r.level,r.type,r.name,r.content,r.status,r.by_eng,r._kind,r.submittal||'',r.code||'',r.tp||'',r.tp&&r.tp_src||'',r.price||'']); }
 function qaNum(v,what){ v=wn(v); if(v==='') return null; if(isNaN(+v)) throw new Error(what+' لازم يكون رقم: '+v); return +v; }
 // price rules in the sheet: a price typed or changed by hand stays; an empty price = automatic from the typicality ranges
 function qaWyPatch(r,patch,d){
@@ -9049,7 +9062,7 @@ async function qaSave(){
     for(var i=0;i<upd.length;i++){
       var r=upd[i], patch={updated_at:new Date().toISOString()};
       var d0=drws.find(function(x){ return x.id===r.id; });
-      fs.forEach(function(c){ if(c.k==='code'||c.k==='tp'||c.k==='tp_src'||c.k==='price') return; patch[c.k]=c.k==='type'?wn(r[c.k]).toUpperCase():(c.k==='by_eng'?normalize(r[c.k]||''):wn(r[c.k])); });
+      fs.forEach(function(c){ if(c.k==='code'||c.k==='tp'||c.k==='tp_src'||c.k==='price'||c.k==='submittal') return; patch[c.k]=c.k==='type'?wn(r[c.k]).toUpperCase():(c.k==='by_eng'?normalize(r[c.k]||''):wn(r[c.k])); });
       if(proj==='WADI_YAMM'&&wipCodeCol===true) qaWyPatch(r,patch,d0);
       var res=await supabase.from('drawings').update(patch).eq('id',r.id);
       if(res.error) throw new Error(res.error.message);
@@ -9068,6 +9081,7 @@ async function qaSave(){
       if(QA.ks.length&&typeof wipBKSet==='function'){ for(var j=0;j<made.length;j++) await wipBKSet(made[j].id,ins[j]._kind||QA.ks[0]); }
       for(var k2=0;k2<recs.length;k2++){ if(recs[k2].by_eng&&typeof saveNewEng==='function') await saveNewEng(recs[k2].by_eng); }
     }
+    if(proj==='PALM_HILLS'){ var sm=Object.assign({},(PROJECT_CONFIG.PALM_HILLS||{}).subm||{}), chg=false; QA.rows.forEach(function(r){ var v=wn(r.plot), sb=wn(r.submittal); if(v&&sb&&sm[v]!==sb){ sm[v]=sb; chg=true; } }); if(chg) await projSave('PALM_HILLS',{subm:sm}); }
     showToast('✓ اتحفظ — '+(ins.length?ins.length+' جديدة':'')+(ins.length&&upd.length?' · ':'')+(upd.length?upd.length+' تعديل':'')+(!ins.length&&!upd.length?'مفيش تغيير':''));
     if(typeof regToggle==='function'){ var b=document.querySelector('#regBlocks .reg-b[data-p="'+proj+'"]'); if(b) regToggle(b,true); }
     qaClose();
@@ -9222,7 +9236,8 @@ document.addEventListener('dblclick',function(e){
   var td=e.target.closest?e.target.closest('#regBlocks tbody td, tbody td[data-ek]'):null; if(!td) return;
   var tr=td.closest('tr[data-rid]'); if(!tr) return;
   if(td.querySelector('.reg-ed')) return;
-  var ek=td.getAttribute('data-ek'), spec=ek?REG_KEY[ek]:REG_EDIT[regCellIndex(td)]; if(!spec) return;
+  var ci0=regCellIndex(td); if(!td.getAttribute('data-ek')&&tr.querySelector('td.ph-sub')){ if(td.classList.contains('ph-sub')) return; if(ci0>6) ci0--; }
+  var ek=td.getAttribute('data-ek'), spec=ek?REG_KEY[ek]:REG_EDIT[ci0]; if(!spec) return;
   var id=tr.getAttribute('data-rid'), d=drws.find(function(x){ return String(x.id)===String(id); }); if(!d) return;
   e.preventDefault();
   regCbHide();
@@ -9779,6 +9794,111 @@ document.addEventListener('click',async function(e){
   showToast(on?'✓ اتدخّلت الإنفويس'+(ids.length>1?' ('+ids.length+' لوحة)':'')+' — الـ Status زي ما هو':'✓ رجعت مستبعدة');
   if(typeof loadInvoiceRows==='function') loadInvoiceRows();
 },true);
+// ══════════════════════════════════════════
+//  PALM HILLS (Phase 3 villas TH4 & TH6): VILLA | TYPE | FOUNDATION | FOOTINGS / GROUND BEAMS | Drawing No. |
+//  Submittal No. (one per villa, shown once per villa like merged cells) | Content … — no invoice.
+//  First time: a one-click import of the 35 villas × 32 sheets from the submission schedule.
+// ══════════════════════════════════════════
+var PH_DATA={"titles":["Key Plan — Footings","Footings Reinforcement Details — Sheet 01/20","Footings Reinforcement Details — Sheet 02/20","Footings Reinforcement Details — Sheet 03/20","Footings Reinforcement Details — Sheet 04/20","Footings Reinforcement Details — Sheet 05/20","Footings Reinforcement Details — Sheet 06/20","Footings Reinforcement Details — Sheet 07/20","Footings Reinforcement Details — Sheet 08/20","Footings Reinforcement Details — Sheet 09/20","Footings Reinforcement Details — Sheet 10/20","Footings Reinforcement Details — Sheet 11/20","Footings Reinforcement Details — Sheet 12/20","Footings Reinforcement Details — Sheet 13/20","Footings Reinforcement Details — Sheet 14/20","Footings Reinforcement Details — Sheet 15/20","Footings Reinforcement Details — Sheet 16/20","Footings Reinforcement Details — Sheet 17/20","Footings Reinforcement Details — Sheet 18/20","Footings Reinforcement Details — Sheet 19/20","Footings Reinforcement Details — Sheet 20/20","Key Plan — Ground Beams","Ground Beams Reinforcement Details — Sheet 01/10","Ground Beams Reinforcement Details — Sheet 02/10","Ground Beams Reinforcement Details — Sheet 03/10","Ground Beams Reinforcement Details — Sheet 04/10","Ground Beams Reinforcement Details — Sheet 05/10","Ground Beams Reinforcement Details — Sheet 06/10","Ground Beams Reinforcement Details — Sheet 07/10","Ground Beams Reinforcement Details — Sheet 08/10","Ground Beams Reinforcement Details — Sheet 09/10","Ground Beams Reinforcement Details — Sheet 10/10"],"villas":[["314","TH4","PHAP-3606-UECC-DWS-STR-1401-00",["2469","2471","2472","2473","2474","2475","2476","2477","2479","2480","2481","2482","2483","2484","2485","2486","2487","2488","2489","2490","2491","2492","2493","2494","2726","2727","2919","2920","2921","2922","2923","2924"]],["315","TH4","PHAP-3606-UECC-DWS-STR-1402-00",0],["326","TH4","PHAP-3606-UECC-DWS-STR-1403-00",0],["325","TH4","PHAP-3606-UECC-DWS-STR-1404-00",0],["319","TH4","PHAP-3606-UECC-DWS-STR-1405-00",0],["331","TH4","PHAP-3606-UECC-DWS-STR-1406-00",0],["336","TH4","PHAP-3606-UECC-DWS-STR-1407-00",0],["337","TH4","PHAP-3606-UECC-DWS-STR-1408-00",0],["332","TH4","PHAP-3606-UECC-DWS-STR-1409-00",0],["313","TH6","PHAP-3606-UECC-DWS-STR-1410-00",0],["318","TH6","PHAP-3606-UECC-DWS-STR-1411-00",0],["316","TH6","PHAP-3606-UECC-DWS-STR-1412-00",0],["333","TH4","PHAP-3606-UECC-DWS-STR-1413-00",0],["335","TH4","PHAP-3606-UECC-DWS-STR-1414-00",0],["338","TH4","PHAP-3606-UECC-DWS-STR-1415-00",0],["339","TH4","PHAP-3606-UECC-DWS-STR-1416-00",0],["340","TH4","PHAP-3606-UECC-DWS-STR-1417-00",0],["341","TH4","PHAP-3606-UECC-DWS-STR-1418-00",0],["342","TH4","PHAP-3606-UECC-DWS-STR-1419-00",0],["346","TH4","PHAP-3606-UECC-DWS-STR-1420-00",0],["345","TH4","PHAP-3606-UECC-DWS-STR-1421-00",0],["322","TH4","PHAP-3606-UECC-DWS-STR-1422-00",0],["321","TH4","PHAP-3606-UECC-DWS-STR-1423-00",0],["320","TH4","PHAP-3606-UECC-DWS-STR-1424-00",0],["323","TH4","PHAP-3606-UECC-DWS-STR-1425-00",0],["344","TH4","PHAP-3606-UECC-DWS-STR-1426-00",0],["343","TH4","PHAP-3606-UECC-DWS-STR-1427-00",0],["324","TH4","PHAP-3606-UECC-DWS-STR-1428-00",0],["334","TH4","PHAP-3606-UECC-DWS-STR-1429-00",0],["312","TH6","PHAP-3606-UECC-DWS-STR-1430-00",0],["317","TH6","PHAP-3606-UECC-DWS-STR-1431-00",0],["328","TH6","PHAP-3606-UECC-DWS-STR-1432-00",0],["329","TH6","PHAP-3606-UECC-DWS-STR-1433-00",0],["327","TH6","PHAP-3606-UECC-DWS-STR-1434-00",0],["330","TH4","PHAP-3606-UECC-DWS-STR-1435-00",0]]};
+function phSub(v){ var c=PROJECT_CONFIG.PALM_HILLS||{}; return ((c.subm||{})[wn(v)])||''; }
+function phSubCell(d){ var v=wn(d.plot), s=phSub(v); return '<td class="ph-sub" data-v="'+escHtml(v)+'" title="Submittal No. — Villa '+escHtml(v)+' (اضغط للتعديل — بيتطبق على الفيلا كلها)"><span>'+(s?escHtml(s):'-')+'</span></td>'; }
+// "merged" look: the number shows on the first visible row of each villa, the rows under it are joined to it
+function phSubFix(){
+  Array.prototype.forEach.call(document.querySelectorAll('#regBlocks .reg-b[data-p="PALM_HILLS"] tbody'),function(tb){
+    var prev=null;
+    Array.prototype.forEach.call(tb.querySelectorAll('tr[data-rid]'),function(tr){
+      var td=tr.querySelector('td.ph-sub'); if(!td) return;
+      if(tr.classList.contains('cf-hide')||tr.classList.contains('rg-hide')||tr.style.display==='none') return;
+      var v=td.getAttribute('data-v'); td.classList.toggle('cont',v===prev); prev=v;
+    });
+  });
+}
+function phRecs(){
+  var out=[], n=0, today=new Date(); today.setHours(0,0,0,0);
+  PH_DATA.villas.forEach(function(v,vi){
+    var code=v[0], typ=v[1], ser=v[3]||null;
+    PH_DATA.titles.forEach(function(t,i){
+      n++;
+      out.push({num:n,project_id:'PALM_HILLS',plot:code,zone:typ,level:'FOUNDATION',type:i<21?'FOOTINGS':'GROUND BEAMS',
+        name:'0501-SD-'+typ+'-ST-'+((ser&&ser[i])||'XXXX')+'-00',content:t,status:vi===0?'IN PROGRESS':'NOT STARTED',ns:false,by_eng:'',paid:'unpaid',notes:'',link:'',
+        r1r:null,r1p:null,r1nc:false,r2r:null,r2p:null,r2nc:false,r3r:null,r3p:null,r3nc:false});
+    });
+  });
+  return out;
+}
+var phImporting=false;
+async function phImport(btn){
+  if(phImporting) return;
+  if(projDrws('PALM_HILLS').length){ showToast('لوح Palm Hills متسجلة بالفعل'); return; }
+  phImporting=true; btn.disabled=true;
+  var recs=phRecs(), made=[], bad='';
+  dataEpoch++; wipPending++; setSyncStatus('loading');
+  try{
+    for(var i=0;i<recs.length;i+=100){
+      btn.textContent='⏳ '+Math.min(i+100,recs.length)+' / '+recs.length;
+      var chunk=recs.slice(i,i+100), r=await supabase.from('drawings').insertMany(chunk);
+      if(r.error&&/duplicate|unique|23505/i.test(r.error.message||'')){
+        // the database refuses repeated names → keep them apart with the villa and sheet no.
+        chunk=chunk.map(function(x){ var c=Object.assign({},x); if(/XXXX/.test(c.name)) c.name+=' ('+c.plot+'-'+String(((c.num-1)%32)+1).padStart(2,'0')+')'; return c; });
+        r=await supabase.from('drawings').insertMany(chunk);
+      }
+      if(r.error){ bad=r.error.message||'error'; break; }
+      (r.data||[]).forEach(function(d){ drws.push(d); made.push(d); });
+    }
+    var sm={}; PH_DATA.villas.forEach(function(v){ sm[v[0]]=v[2]; });
+    var e2=await projSave('PALM_HILLS',{subm:Object.assign(sm,(PROJECT_CONFIG.PALM_HILLS||{}).subm||{})});
+    if(e2&&!bad) bad=e2;
+  }catch(e){ bad=(e&&e.message)||String(e); }
+  wipPending--; dataEpoch++; setSyncStatus(bad?'off':'on'); phImporting=false;
+  showToast(bad?'خطأ — اتسجل '+made.length+' لوحة بس: '+bad:'✓ اتسجلت '+made.length+' لوحة — Palm Hills',!!bad);
+  render();
+}
+function phImportBtn(){
+  var b=document.querySelector('#regBlocks .reg-b[data-p="PALM_HILLS"]'); if(!b) return;
+  var chdr=b.querySelector('.chdr'); if(!chdr) return;
+  var w=chdr.querySelector('.ph-imp');
+  if(projDrws('PALM_HILLS').length){ if(w) w.remove(); return; }
+  if(w) return;
+  w=document.createElement('button'); w.type='button'; w.className='ph-imp';
+  w.textContent='⬇ استيراد لوح Palm Hills ('+(PH_DATA.villas.length*PH_DATA.titles.length)+')';
+  w.title='35 فيلا × 32 لوحة من الـ Submission Schedule — مرة واحدة';
+  w.onclick=function(e){ e.stopPropagation(); var me=this; skAsk(me,'هسجّل <b>'+(PH_DATA.villas.length*PH_DATA.titles.length)+' لوحة</b> لـ Palm Hills ('+PH_DATA.villas.length+' فيلا)؟<small>فيلا '+PH_DATA.villas[0][0]+' IN PROGRESS والباقي NOT STARTED</small>','سجّل').then(function(ok){ if(ok) phImport(me); }); };
+  chdr.appendChild(w);
+}
+// the Submittal No. cell edits the number of the whole villa
+document.addEventListener('dblclick',function(e){
+  var td=e.target.closest?e.target.closest('#regBlocks td.ph-sub'):null; if(!td||td.querySelector('input')) return;
+  e.preventDefault(); e.stopPropagation();
+  var v=td.getAttribute('data-v'), cur=phSub(v), done=false;
+  regEd={id:'ph',k:'submittal'};
+  td.innerHTML='<input class="reg-ed" style="min-width:220px"/>'; var inp=td.querySelector('input'); inp.value=cur; inp.focus(); inp.select();
+  var go=async function(save){
+    if(done) return; done=true; regEd=null;
+    var nv=wn(inp.value);
+    if(save&&nv!==cur){ var sm=Object.assign({},(PROJECT_CONFIG.PALM_HILLS||{}).subm||{}); if(nv) sm[v]=nv; else delete sm[v]; var er=await projSave('PALM_HILLS',{subm:sm}); showToast(er?'خطأ — ماتحفظش: '+er:'✓ Submittal No. لفيلا '+v,!!er); }
+    renderRegister();
+  };
+  inp.addEventListener('blur',function(){ go(true); });
+  inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); go(true); } else if(ev.key==='Escape'){ ev.preventDefault(); go(false); } });
+},true);
+(function(){
+  var r0=renderRegister;
+  renderRegister=function(){ var x=r0.apply(this,arguments); try{ phSubFix(); phImportBtn(); }catch(e){ console.error(e); } return x; };
+  if(typeof cfApply==='function'){ var c0=cfApply; cfApply=function(){ var y=c0.apply(this,arguments); try{ phSubFix(); }catch(e){} return y; }; }
+  // add the project the first time (the team sees it too)
+  if(typeof splitLoad==='function'){ var s0=splitLoad; splitLoad=async function(){
+    var y=await s0.apply(this,arguments);
+    try{
+      if(!PROJECT_CONFIG.PALM_HILLS&&(!navigator.webdriver||window.__seedPH)){
+        var sm={}; PH_DATA.villas.forEach(function(v){ sm[v[0]]=v[2]; });
+        PROJECT_CONFIG.PALM_HILLS={label:'PALM HILLS',col1:'VILLA',col2:'TYPE',color:'#2E86C1',filterField:'project_id',filterVal:'PALM_HILLS',price:null,subm:sm};
+        if(typeof projSave==='function'&&projDb===true) await projSave('PALM_HILLS',PROJECT_CONFIG.PALM_HILLS);
+        if(typeof projBadgePaint==='function') projBadgePaint();
+      }
+    }catch(e){}
+    return y;
+  }; }
+})();
 // ══════════════════════════════════════════
 //  START
 // ══════════════════════════════════════════
