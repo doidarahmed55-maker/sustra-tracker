@@ -916,6 +916,11 @@ html.sk-lt #qaPage .qa-t th.qa-req,html.sk-dk #qaPage .qa-t th.qa-req{background
 .ivk-f{margin-inline-start:6px;border:1px solid #1E8449;background:rgba(31,157,85,.12);color:#1E8449;border-radius:6px;padding:1px 7px;font:700 10px inherit;cursor:pointer}
 .ivk-f.off{border-color:#B9770E;background:rgba(243,156,18,.12);color:#B9770E}
 .ivk-pd{font-weight:700;font-size:10px;padding:2px 7px;border-radius:8px}.ivk-pd.p-paid{background:rgba(31,157,85,.14);color:#1E8449}.ivk-pd.p-half{background:rgba(243,156,18,.16);color:#B9770E}.ivk-pd.p-unpaid{background:rgba(214,69,69,.14);color:#C0392B}
+/* the chosen zone / floor / type: filled so it is obvious what is open */
+html body .wn-z.on,html body .wn-l.on,html body .zc.on,html.sk-lt body #wipBody .zc.on,html.sk-lt body .zc.on{background:#FFF4C2!important;border-color:#E0A800!important;box-shadow:0 0 0 2.5px #E0A800 inset,0 10px 22px -12px rgba(224,168,0,.7)!important}
+html.sk-dk body .wn-z.on,html.sk-dk body .wn-l.on,html.sk-dk body .zc.on{background:rgba(240,190,40,.22)!important;border-color:#F2C230!important;box-shadow:0 0 0 2.5px #F2C230 inset!important}
+.wn-z.on::after,.wn-l.on::after,.zc.on::after{content:"\2713";position:absolute;top:7px;right:9px;width:20px;height:20px;border-radius:50%;background:#E0A800;color:#fff;font:800 12px/20px sans-serif;text-align:center}
+.zc{position:relative;overflow:visible!important}.zc.on::after{top:-10px;right:auto;left:-10px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
