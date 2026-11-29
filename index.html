@@ -3197,16 +3197,15 @@ function invHeldBad(d){
   // a drawing with open comments …) goes in — with a note saying what it is, so it can be taken out by hand
   var s=wipStatus(d);
   if(typeof invForce!=='undefined'&&invForce[d.id]) return false;      // put in by hand (e.g. HOLD at their side but sent for review)
-  return s===''||s==='NOT STARTED'||s==='IN PROGRESS'||s==='HOLD';
+  return s===''||s==='NOT STARTED'||s==='IN PROGRESS'||s==='HOLD'||s==='RECEIVED';
 }
 // the note shown next to a drawing that is in the invoice (table, summary and printout)
 function invNote(d){
   var s=wipStatus(d), n=[];
-  if(typeof invForce!=='undefined'&&invForce[d.id]&&(s===''||s==='NOT STARTED'||s==='IN PROGRESS'||s==='HOLD')) n.push(s==='HOLD'?'On hold':(s?s.charAt(0)+s.slice(1).toLowerCase():'Not started'));
+  if(typeof invForce!=='undefined'&&invForce[d.id]&&(s===''||s==='NOT STARTED'||s==='IN PROGRESS'||s==='HOLD'||s==='RECEIVED')) n.push(s==='HOLD'?'On hold':(s?s.charAt(0)+s.slice(1).toLowerCase():'Not started'));
   if(typeof cmOpen==='function'&&cmOpen(d)) n.push('Open comments');
-  if(s==='RECEIVED') n.push('Received');
-  else if(s==='DELIVERED AFTER COMMENTS') n.push('Delivered after comments');
-  else if(s&&s!=='DELIVERED'&&s!=='HOLD'&&s!=='IN PROGRESS'&&s!=='NOT STARTED') n.push(s.charAt(0)+s.slice(1).toLowerCase());
+  if(s==='DELIVERED AFTER COMMENTS') n.push('Delivered after comments');
+  else if(s&&s!=='DELIVERED'&&s!=='HOLD'&&s!=='IN PROGRESS'&&s!=='NOT STARTED'&&s!=='RECEIVED') n.push(s.charAt(0)+s.slice(1).toLowerCase());
   return n.join(' · ');
 }
 function loadInvoiceRows(){
@@ -3216,7 +3215,7 @@ function loadInvoiceRows(){
   var held = num>0 ? inNum.filter(invHeldBad) : [];   // HOLD أو IN PROGRESS بيتشالوا من المستخلص المرقّم
   var subset = num>0 ? inNum.filter(function(d){ return !invHeldBad(d); }) : inNum;
   var label = num===0?'Not in any Invoice':'Invoice '+num;
-  document.getElementById('invCount').textContent = subset.length + ' drawing'+(subset.length!==1?'s':'')+(held.length?' · '+held.length+' مستبعدة (NOT STARTED/IN PROGRESS/HOLD)':'');
+  document.getElementById('invCount').textContent = subset.length + ' drawing'+(subset.length!==1?'s':'')+(held.length?' · '+held.length+' مستبعدة (NOT STARTED/IN PROGRESS/RECEIVED/HOLD)':'');
   window.__invHeld = held;
   
   if(!subset.length){
@@ -9688,7 +9687,7 @@ function invChkPaint(){
   var nOut=rows.filter(function(d){ return num>0&&!!invWhy(d); }).length;
   var h='<div class="ivk-h" dir="rtl"><b>'+(num===0?'لوح مش في أي مستخلص':'كل لوح Invoice '+num)+'</b> — '+rows.length+' لوحة'
     +(nOut?' · <span class="ivk-o">'+nOut+' مش داخلة (باللون الأحمر)</span>':'')
-    +'<span class="ivk-tip">بيدخل: RECEIVED و DELIVERED و DELIVERED AFTER COMMENTS واللي عليها كومنتات (مكتوب قدامها). مش بيدخل: NOT STARTED و IN PROGRESS و HOLD. اضغط على أي خلية وعدّلها، أو ✕ عشان تطلّع اللوحة من الإنفويس. حدد كذا صف والتعديل يتطبق عليهم كلهم.</span></div>';
+    +'<span class="ivk-tip">بيدخل: DELIVERED و DELIVERED AFTER COMMENTS واللي عليها كومنتات (مكتوب قدامها). مش بيدخل: NOT STARTED و IN PROGRESS و RECEIVED و HOLD. اضغط على أي خلية وعدّلها، أو ✕ عشان تطلّع اللوحة من الإنفويس. حدد كذا صف والتعديل يتطبق عليهم كلهم.</span></div>';
   h+='<table class="ivk-t" dir="ltr"><thead><tr><th>#</th><th>Plot</th><th>Zone</th><th>Level</th><th>Type</th><th>Board Name</th><th>Content</th><th>Status</th><th>By</th><th>Paid</th><th>Typicality %</th><th>Price</th><th>Invoice</th><th>In invoice?</th><th></th></tr></thead><tbody>';
   rows.forEach(function(d,i){
     var note=invNote(d);
@@ -9719,7 +9718,7 @@ function invChkPaint(){
       return '• '+escHtml(k)+' → <strong>'+g[k].n+' drawing'+(g[k].n>1?'s':'')+'</strong>'+(ns.length?' <span class="ivk-nt">'+ns.map(function(x){ return g[k].notes[x]+' '+escHtml(x); }).join(' · ')+'</span>':'');
     }).join('<br/>')
       +'<br/><br/><strong>Total: '+inn.length+' drawings</strong>'+(Object.keys(tot).length?' — منهم: '+Object.keys(tot).map(function(x){ return '<span class="ivk-nt'+(/open comment/i.test(x)?' cm':'')+'">'+tot[x]+' '+escHtml(x)+'</span>'; }).join(' '):'')
-      +(out.length?'<br/><span style="color:#C0392B;font-weight:700">مش داخلين: '+out.length+' ('+['NOT STARTED','IN PROGRESS','HOLD'].map(function(x){ var c=out.filter(function(d){ return (wipStatus(d)||'NOT STARTED')===x; }).length; return c?c+' '+x:''; }).filter(Boolean).join(' · ')+')</span>':'');
+      +(out.length?'<br/><span style="color:#C0392B;font-weight:700">مش داخلين: '+out.length+' ('+['NOT STARTED','IN PROGRESS','RECEIVED','HOLD'].map(function(x){ var c=out.filter(function(d){ return (wipStatus(d)||'NOT STARTED')===x; }).length; return c?c+' '+x:''; }).filter(Boolean).join(' · ')+')</span>':'');
     sm.innerHTML=sh;
   }
 }
