@@ -2272,7 +2272,7 @@ function renderRegister(){
   // Show/hide invoice column
   var invHdr = document.getElementById('invColHdr');
   if(invHdr) invHdr.style.display = currentProject==='WADI_YAMM'?'':'none';
-  (function(){ var ph=currentProject==='PALM_HILLS', e=document.getElementById('phSubHdr'); if(e) e.style.display=ph?'':'none';
+  (function(){ var ph=currentProject==='PALM_HILLS', e=document.getElementById('phSubHdr'); if(e){ if(ph) e.style.display=''; else e.parentNode.removeChild(e); }   // other projects: no such column at all (a hidden header-only column in the middle shifts the column filters)
     var nh=document.getElementById('nameHdr'); if(nh&&nh.firstChild&&nh.firstChild.nodeType===3) nh.firstChild.nodeValue=ph?'Drawing No.':'Board Name'; })();
   ['wyCodeHdr','wyTpHdr','wyPrHdr'].forEach(function(k){ var e=document.getElementById(k); if(e) e.style.display = currentProject==='WADI_YAMM'?'':'none'; });
   document.getElementById('s0').textContent=tot;
@@ -8093,7 +8093,7 @@ function cfCols(t){
   var bw=cfBodyWidth(t);
   if(bw&&bw<n){
     var need=n-bw, drop=[];
-    leaves.slice().sort(function(a,b){ return b.i-a.i; }).forEach(function(o){ if(drop.length>=need) return; var hid=false; try{ hid=getComputedStyle(o.th).display==='none'; }catch(e){} if(hid) drop.push(o.i); });
+    leaves.slice().sort(function(a,b){ return b.i-a.i; }).forEach(function(o){ if(drop.length>=need) return; var hid=false; try{ hid=getComputedStyle(o.th).display==='none'&&!o.th.classList.contains('cf-colhide'); }catch(e){} if(hid) drop.push(o.i); });   // a column the user hid still has body cells — never drop it
     if(drop.length===need){
       leaves=leaves.filter(function(o){ return drop.indexOf(o.i)<0; });
       leaves.forEach(function(o){ o.i-=drop.filter(function(d){ return d<o.i; }).length; o.n=bw; });
