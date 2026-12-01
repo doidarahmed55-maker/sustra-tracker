@@ -7684,6 +7684,8 @@ function cmNext(d){ for(var n=1;n<=3;n++){ if(!d['r'+n+'r']) return n; } return 
   };
 })();
 async function cmMark(ids){
+  // one of several ticked rows → the comments go to ALL the ticked rows
+  if(ids.length===1&&typeof skSel!=='undefined'&&skSel[ids[0]]&&typeof skSelIds==='function'&&skSelIds().length>1) ids=skSelIds();
   var list=ids.map(function(id){ return drws.find(function(d){ return String(d.id)===String(id); }); }).filter(Boolean);
   var ok=[], full=0, already=0;
   list.forEach(function(d){ if(cmOpen(d)) already++; else if(!cmNext(d)) full++; else ok.push(d); });
@@ -7744,7 +7746,8 @@ function cmMarkRegister(){
     if(n){ cell.insertAdjacentHTML('beforeend',' <span class="cm-b" title="مطلوب فيها كومنتات — Round '+n+'">&#128172; R'+n+'</span>'); return; }
     if(wipGroup(wipStatus(d))==='done'&&cmNext(d)){
       var b=document.createElement('button'); b.type='button'; b.className='cm-btn'; b.title='مطلوب فيها كومنتات — ترجع للشغل'; b.setAttribute('aria-label','Comments required');
-      b.onclick=function(e){ e.stopPropagation(); skAsk(b,'اللوحة <b>'+escHtml(drwNo(d.name))+'</b> مطلوب فيها كومنتات؟<small>هترجع IN PROGRESS وتظهر في Work in Progress، ولما تتسلم تاني هتبقى DELIVERED AFTER COMMENTS.</small>','&#128172; أيوه، رجّعها للشغل').then(function(y){ if(y) cmMark([d.id]); }); };
+      b.onclick=function(e){ e.stopPropagation(); var many=(typeof skSel!=='undefined'&&skSel[d.id]&&skSelIds().length>1)?skSelIds().length:0;
+        skAsk(b,(many?'الـ <b>'+many+' لوحة</b> المحددين مطلوب فيهم كومنتات؟':'اللوحة <b>'+escHtml(drwNo(d.name))+'</b> مطلوب فيها كومنتات؟')+'<small>هترجع IN PROGRESS وتظهر في Work in Progress، ولما تتسلم تاني هتبقى DELIVERED AFTER COMMENTS.</small>','&#128172; أيوه، رجّعها للشغل').then(function(y){ if(y) cmMark([d.id]); }); };
       cell.appendChild(b);
     }
   });
