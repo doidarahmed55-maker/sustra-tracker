@@ -933,6 +933,9 @@ html.sk-dk #regBlocks td.ph-sub{color:#85C1E9}
 .ph-imp{margin-inline-start:auto;font:700 12px inherit;padding:6px 14px;border-radius:8px;border:0;background:#2E86C1;color:#fff;cursor:pointer;box-shadow:0 6px 16px -8px rgba(46,134,193,.8)}
 .ph-imp:disabled{opacity:.7;cursor:wait}
 #regBlocks .reg-b[data-p="PALM_HILLS"] tbody td:nth-child(8){max-width:none!important;white-space:nowrap!important}
+.es-pdf1w{display:flex;justify-content:flex-start;margin:2px 0 16px}
+.es-pdf1{font:700 11.5px inherit;padding:7px 14px;border-radius:8px;border:1.5px solid var(--brand,#167E75);background:transparent;color:var(--brand,#167E75);cursor:pointer}
+.es-pdf1:hover{background:var(--brand,#167E75);color:#fff}
 </style>
 </head>
 <body>
@@ -2816,6 +2819,15 @@ function genEngPdf(){
   }
   if(!body){alert('No drawings match filters');return;}
   openWin(sL,'',ds,'Engineer Drawing Report',body);
+}
+
+// one engineer, one project
+function engPdfOne(i){
+  var rk=engKeys[i]; if(!rk) return;
+  var body; ENG_ONLY_PROJ=rk.proj; try{ body=engPdfBody(rk.eng); }finally{ ENG_ONLY_PROJ=null; }
+  if(!body){ alert('No drawings match filters'); return; }
+  var now=new Date(), ds=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+  openWin(document.getElementById('sLogo').src,'',ds,'Engineer Drawing Report — '+projLabel(rk.proj),body);
 }
 
 function genPlotPdf(){
@@ -4916,7 +4928,8 @@ function engSummary(){
     h+='<div class="es-row" data-i="'+i+'"><b>'+escHtml(eng)+'</b><span class="es-pj" style="background:'+pc.color+'">'+escHtml(pc.label)+'</span>'
       +'<label>من لوحة رقم <input type="number" min="1" class="es-in" data-k="n1" value="'+escHtml(r.n1||'')+'" placeholder="1" oninput="engRowIn(this)"/></label>'
       +'<label>لحد <input type="number" min="1" class="es-in" data-k="n2" value="'+escHtml(r.n2||'')+'" oninput="engRowIn(this)"/></label>'
-      +'<span class="es-stat"></span></div><div class="es-tb" data-i="'+i+'"></div>';
+      +'<span class="es-stat"></span></div><div class="es-tb" data-i="'+i+'"></div>'
+      +'<div class="es-pdf1w"><button type="button" class="es-pdf1" onclick="engPdfOne('+i+')">&#128424; PDF مستخلص '+escHtml(eng)+' — '+escHtml(pc.label)+' بس</button></div>';
   });
   box.innerHTML=h+'<div id="engFoot"></div>';
   engStats();
@@ -5343,9 +5356,11 @@ async function engPriceSave(d,v){
   showToast(bad?'خطأ — السعر ماتحفظش':'✓ سعر اللوحة اتحفظ',bad);
 }
 // the PDF: one section per engineer per project
+var ENG_ONLY_PROJ=null;     // set → the PDF holds that one project only
 function engPdfBody(eng){
   var out='';
   engRowsOf(eng).forEach(function(p){
+    if(ENG_ONLY_PROJ&&p!==ENG_ONLY_PROJ) return;
     var st=engStatement(eng,p), sub=st.chosen; if(!sub.length) return;
     var pc=engPaidCount(sub), rg=engRangeText(st), mo=engMoney(sub,eng);
     out+='<div class="sec"><div class="sec-title">'+escHtml(eng)+' — '+escHtml(projLabel(p))+'<span class="sec-badge">'+engShare(sub,eng)+' / '+sub.length+' drawings</span>'
