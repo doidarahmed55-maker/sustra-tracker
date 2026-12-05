@@ -1378,6 +1378,7 @@ User 2:
       <label class="radio-row"><input type="checkbox" id="ecDate" checked/> Date</label>
       <label class="radio-row"><input type="checkbox" id="ecPaid" checked/> Paid</label>
       <label class="radio-row"><input type="checkbox" id="ecComments" checked/> Comments R1 / R2 <span style="font-weight:400;color:#7F8C8D">(PDF بس)</span></label>
+      <label class="radio-row"><input type="checkbox" id="ecPend" checked/> لوح مش متسلمة / HOLD <span style="font-weight:400;color:#7F8C8D">(تقرير تحت المستخلص في الـ PDF)</span></label>
     </div>
     <div class="psect">Statement <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#7F8C8D">— لكل مهندس: من لوحة رقم كام لحد كام من لوحاته هو</span></div>
     <div id="engSum"></div>
@@ -2683,8 +2684,14 @@ function getPdfFooter(){
     +'</div></div>';
 }
 
+// the name the browser offers when the PDF is saved = the document title: "<what it is> - dd-mm-yyyy"
+function pdfName(title,ds){
+  var t=String(title||'SUSTRA Report').replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/gi,' ').replace(/[\\\/:*?"<>|]+/g,'-').replace(/\s*—\s*/g,' - ').replace(/\s+/g,' ').trim();
+  var d=String(ds||'').replace(/\//g,'-');
+  return (t+(d&&t.indexOf(d)<0?' - '+d:'')).slice(0,150);
+}
 function pdfShell(sL,oL,ds,title,body){
-  return '<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>'+title+'</title><style>' +
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>'+escHtml(pdfName(title,ds))+'</title><style>' +
     '*{box-sizing:border-box;margin:0;padding:0}' +
     'body{font-family:Arial,sans-serif;font-size:8px;background:#fff;color:#1C2526}' +
     '.hdr{background:#2D3748;padding:8px 14px;display:flex;align-items:center;gap:10px}' +
@@ -2784,7 +2791,7 @@ function genPdf(){
   var s=sorted(), sub=keys.map(function(i){return s[i];});
   var sL=document.getElementById('sLogo').src, oL='';
   var now=new Date(), ds=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
-  openWin(sL,oL,ds,'Drawing Tracker Report','<div class="sec">'+buildTbl(sub,true,selCols)+'</div>');
+  openWin(sL,oL,ds,'Drawing Register — '+projLabel(currentProject),'<div class="sec">'+buildTbl(sub,true,selCols)+'</div>');
 }
 
 function genEngPdf(){
@@ -2818,7 +2825,7 @@ function genEngPdf(){
       +'<span style="float:right;font-size:8px;font-weight:600;color:#52514E">'+(rgTxt?escHtml(rgTxt)+' &nbsp;|&nbsp; ':'')+'Unpaid '+pc.unpaid+' · 50% '+pc.half+' · Paid '+pc.paid+'</span></div>'+engPdfTbl(stm)+'</div>';
   }
   if(!body){alert('No drawings match filters');return;}
-  openWin(sL,'',ds,'Engineer Drawing Report',body);
+  openWin(sL,'',ds,'Engineer Statement — '+keys.join(', '),body);
 }
 
 // one engineer, one project
@@ -2827,7 +2834,7 @@ function engPdfOne(i){
   var body; ENG_ONLY_PROJ=rk.proj; try{ body=engPdfBody(rk.eng); }finally{ ENG_ONLY_PROJ=null; }
   if(!body){ alert('No drawings match filters'); return; }
   var now=new Date(), ds=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
-  openWin(document.getElementById('sLogo').src,'',ds,'Engineer Drawing Report — '+projLabel(rk.proj),body);
+  openWin(document.getElementById('sLogo').src,'',ds,'Engineer Statement — '+rk.eng+' — '+projLabel(rk.proj),body);
 }
 
 function genPlotPdf(){
@@ -5365,9 +5372,28 @@ function engPdfBody(eng){
     var pc=engPaidCount(sub), rg=engRangeText(st), mo=engMoney(sub,eng);
     out+='<div class="sec"><div class="sec-title">'+escHtml(eng)+' — '+escHtml(projLabel(p))+'<span class="sec-badge">'+engShare(sub,eng)+' / '+sub.length+' drawings</span>'
       +'<span style="float:right;font-size:8px;font-weight:600;color:#52514E">'+(rg?escHtml(rg)+' &nbsp;|&nbsp; ':'')+'Unpaid '+pc.unpaid+' · 50% '+pc.half+' · Paid '+pc.paid
-      +(mo.due?' &nbsp;|&nbsp; Due '+engM(mo.due)+' · Paid '+engM(mo.paid)+' · Left '+engM(mo.due-mo.paid):'')+'</span></div>'+engPdfTbl(st)+'</div>';
+      +(mo.due?' &nbsp;|&nbsp; Due '+engM(mo.due)+' · Paid '+engM(mo.paid)+' · Left '+engM(mo.due-mo.paid):'')+'</span></div>'+engPdfTbl(st)+engPdfPend(st)+'</div>';
   });
   return out;
+}
+// under the statement: his drawings that are NOT in it yet (HOLD / IN PROGRESS / not delivered), with status and reason
+function engPdfPend(st){
+  var cb=document.getElementById('ecPend'); if(cb&&!cb.checked) return '';
+  var out=(st.hold||[]).concat(st.notDel||[]).sort(function(a,b){ return (st.seq[a.id]||0)-(st.seq[b.id]||0); });
+  if(!out.length) return '';
+  var cnt={}; out.forEach(function(d){ var s=wipStatus(d)||'NOT STARTED'; cnt[s]=(cnt[s]||0)+1; });
+  var rows=out.map(function(d,i){
+    var s=wipStatus(d)||'NOT STARTED', why=s==='HOLD'?'On hold':s==='IN PROGRESS'?'Still in progress':s==='RECEIVED'?'Received — not sent yet':'Not delivered yet';
+    return '<tr style="background:'+(i%2===0?'#FDF2F1':'#fff')+'"><td style="text-align:center;font-weight:700;color:#922B21">'+(st.seq[d.id]||'')+'</td>'
+      +'<td style="font-weight:600;white-space:nowrap">'+escHtml(wipLoc(d)||'-')+'</td><td>'+escHtml(d.type||'-')+'</td>'
+      +'<td style="font-weight:700;white-space:nowrap">'+escHtml(drwNo(d.name))+'</td><td class="wrap" style="font-size:7px;color:#555;max-width:200px">'+escHtml(d.content||'-')+'</td>'
+      +'<td style="font-size:7px;font-weight:800;color:'+(s==='HOLD'?'#C0392B':'#B9770E')+'">'+escHtml(s)+'</td><td style="font-size:7px;color:#555">'+why+'</td></tr>';
+  }).join('');
+  return '<div class="sec-title" style="margin-top:10px;background:#FDEDEC;color:#922B21;border-color:#E6B0AA">Not in this statement — not delivered / on hold'
+    +'<span class="sec-badge" style="background:#C0392B">'+out.length+' drawings</span><span style="float:right;font-size:8px;font-weight:600;color:#922B21">'
+    +Object.keys(cnt).map(function(k){ return escHtml(k)+' '+cnt[k]; }).join(' · ')+'</span></div>'
+    +'<table><thead><tr><th class="gp" style="width:1%;background:#922B21">#</th><th class="gp" style="background:#922B21">'+escHtml(projCfg(st.proj).col1+' / '+projCfg(st.proj).col2+' / Floor')+'</th><th class="gp" style="background:#922B21">Type</th><th class="gs" style="background:#922B21">DWG No.</th><th class="gp" style="background:#922B21">Content</th><th class="gs" style="background:#922B21">Status</th><th class="gp" style="background:#922B21">Why not counted</th></tr></thead><tbody>'+rows+'</tbody>'
+    +'<tfoot><tr><td colspan="30" class="tot" style="background:#922B21">NOT COUNTED: '+out.length+' DRAWINGS</td></tr></tfoot></table>';
 }
 
 // ══════════════════════════════════════════
