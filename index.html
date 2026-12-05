@@ -936,6 +936,7 @@ html.sk-dk #regBlocks td.ph-sub{color:#85C1E9}
 .es-pdf1w{display:flex;justify-content:flex-start;margin:2px 0 16px}
 .es-pdf1{font:700 11.5px inherit;padding:7px 14px;border-radius:8px;border:1.5px solid var(--brand,#167E75);background:transparent;color:var(--brand,#167E75);cursor:pointer}
 .es-pdf1:hover{background:var(--brand,#167E75);color:#fff}
+.esx-w{max-height:420px;overflow:auto;margin:6px 0 14px;border:1px solid rgba(214,69,69,.35);border-radius:8px}
 </style>
 </head>
 <body>
@@ -4945,11 +4946,11 @@ function engSummary(){
 function engStats(light){
   if(!light) engShareHide();
   var box=wipEl('engSum'); if(!box||!engKeys.length) return;
-  var rows=box.querySelectorAll('.es-row'), tbs=box.querySelectorAll('.es-tb'), all={}, noDate=0, hold=[], notDel=0, r=engDates();
+  var rows=box.querySelectorAll('.es-row'), tbs=box.querySelectorAll('.es-tb'), all={}, noDate=0, hold=[], notDel=0, engOut=[], r=engDates();
   engKeys.forEach(function(rk,i){
     var row=rows[i], eng=rk.eng; if(!row) return;
     var st=engStatement(eng,rk.proj), sub=st.chosen, c=engPaidCount(sub), mo=engMoney(sub,eng), h;
-    sub.forEach(function(d){ all[d.id]=d; }); noDate+=st.noDate; (st.hold||[]).forEach(function(d){ hold.push({d:d,eng:eng,no:st.seq[d.id]}); }); notDel+=(st.notDel||[]).length;
+    sub.forEach(function(d){ all[d.id]=d; }); noDate+=st.noDate; (st.hold||[]).forEach(function(d){ hold.push({d:d,eng:eng,no:st.seq[d.id]}); }); notDel+=(st.notDel||[]).length; (st.hold||[]).concat(st.notDel||[]).forEach(function(d){ engOut.push({d:d,eng:eng,proj:rk.proj,no:st.seq[d.id]}); });
     row.querySelector('[data-k="n2"]').placeholder=st.total||'';
     h='<span class="es-n">من '+st.total+' لوحة ليه ·</span>';
     if(!sub.length) h+='<span class="es-n">مفيش لوحات في المدى ده</span>';
@@ -4970,8 +4971,7 @@ function engStats(light){
   var n=Object.keys(all).length, rt=engRangeText(null), f='';
   wipEl('engRg').textContent=rt; wipEl('engRg').style.display=rt?'':'none';
   if(noDate) f+='<p class="es-warn">'+noDate+' لوحة ملهاش تاريخ '+ENG_DATES[r.by]+'، فمش داخلة في المستخلص. لو عايزها، شيل التاريخ واستخدم رقم اللوحة.</p>';
-  if(notDel) f+='<p class="es-warn">'+notDel+' لوحة لسه مش <b>Delivered</b> — مش محسوبة في المستخلص لحد ما تتبعت.</p>';
-  if(hold.length) f+='<p class="es-warn es-hold">&#9888;&#65039; '+hold.length+' لوحة على <b>HOLD</b> مش داخلة المستخلص لحد ما يتشال عنها الـ HOLD: '+hold.map(function(x){ return '<span dir="ltr">'+escHtml(drwNo(x.d.name))+'</span> (#'+x.no+')'; }).join('، ')+'</p>';
+  if(engOut.length) f+=engOutTable(engOut);
   var anyPick=engKeys.some(function(rk){ return engStatement(rk.eng,rk.proj).npick>0; });
   if(n) f+='<div class="es-act"><span>حالة الدفع للـ '+n+' لوحة '+(anyPick?'المحددة':'دي')+':</span>'
     +'<button type="button" class="btn" style="background:#1E8449;color:#fff" onclick="engMarkPaid(\'paid\')">&#10003; 100% Paid</button>'
@@ -9802,7 +9802,7 @@ document.addEventListener('click',function(e){
     var h=t0.apply(this,arguments)||'';
     try{
       var out=(st.hold||[]).concat(st.notDel||[]).sort(function(a,b){ return (st.seq[a.id]||0)-(st.seq[b.id]||0); });
-      if(out.length){
+      if(false&&out.length){
         h+='<div class="esx-h" dir="rtl">&#9888;&#65039; '+out.length+' لوحة ليه <b>مش محسوبة</b> في المستخلص — اضغط على الـ Status وغيّره عشان تدخل:</div>'
           +'<table class="ivk-t esx-t" dir="ltr"><thead><tr><th>#</th><th>Plot</th><th>Zone</th><th>Level</th><th>Type</th><th>Board Name</th><th>Content</th><th>Status</th><th>By</th><th>Why not counted</th></tr></thead><tbody>'
           +out.map(function(d){
@@ -9955,6 +9955,29 @@ document.addEventListener('dblclick',function(e){
     return y;
   }; }
 })();
+// ══════════════════════════════════════════
+//  ENGINEERS PAYMENT: one table under the statements with every drawing NOT counted yet (HOLD / IN PROGRESS /
+//  RECEIVED / NOT STARTED) — engineer, project, all its data, status and reason. One click on a cell edits it.
+// ══════════════════════════════════════════
+function engOutTable(items){
+  var cnt={}; items.forEach(function(x){ var s=wipStatus(x.d)||'NOT STARTED'; cnt[s]=(cnt[s]||0)+1; });
+  var many=engKeys.length>1||items.some(function(x){ return x.eng!==items[0].eng||x.proj!==items[0].proj; });
+  var h='<div class="esx-h" dir="rtl">&#9888;&#65039; <b>'+items.length+' لوحة مش محسوبة</b> في المستخلص: '
+    +Object.keys(cnt).map(function(k){ return '<span class="ivk-st bad">'+cnt[k]+' '+escHtml(k)+'</span>'; }).join(' ')
+    +'<span class="ivk-tip">اضغط على أي خلية وعدّلها — غيّر الـ Status لـ DELIVERED (أو شيل الـ HOLD) واللوحة تدخل المستخلص.</span></div>';
+  h+='<div class="esx-w"><table class="ivk-t esx-t" dir="ltr"><thead><tr>'+(many?'<th>Engineer</th><th>Project</th>':'')+'<th>#</th><th>Plot / Zone / Floor</th><th>Type</th><th>DWG No.</th><th>Board Name</th><th>Content</th><th>Status</th><th>By</th><th>Paid</th><th>Why not counted</th></tr></thead><tbody>';
+  items.sort(function(a,b){ return a.eng.localeCompare(b.eng)||a.proj.localeCompare(b.proj)||(a.no||0)-(b.no||0); });
+  items.forEach(function(x){
+    var d=x.d, s=wipStatus(d)||'NOT STARTED', why=s==='HOLD'?'HOLD':s==='IN PROGRESS'?'لسه IN PROGRESS':s==='RECEIVED'?'RECEIVED — لسه ما اتبعتتش':'لسه مش DELIVERED';
+    h+='<tr data-rid="'+escHtml(String(d.id))+'" class="ivk-out">'+(many?'<td><b>'+escHtml(x.eng)+'</b></td><td>'+escHtml(projLabel(x.proj))+'</td>':'')
+      +'<td class="ivk-n">'+(x.no||'')+'</td><td>'+escHtml(wipLoc(d)||'-')+'</td><td data-ek="type">'+escHtml(d.type||'-')+'</td>'
+      +'<td><b>'+escHtml(drwNo(d.name))+'</b></td><td data-ek="name">'+escHtml(d.name||'-')+'</td><td data-ek="content">'+escHtml(d.content||'-')+'</td>'
+      +'<td data-ek="status"><span class="ivk-st bad">'+escHtml(s)+'</span></td><td data-ek="by_eng">'+escHtml(d.by_eng||'-')+'</td>'
+      +'<td data-ek="paid"><span class="ivk-pd p-'+(d.paid==='paid'?'paid':d.paid==='half'?'half':'unpaid')+'">'+(d.paid==='paid'?'100% Paid':d.paid==='half'?'50% Paid':'Unpaid')+'</span></td>'
+      +'<td class="ivk-in">&#9940; '+escHtml(why)+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
 // ══════════════════════════════════════════
 //  START
 // ══════════════════════════════════════════
