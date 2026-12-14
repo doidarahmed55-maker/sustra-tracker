@@ -937,6 +937,35 @@ html.sk-dk #regBlocks td.ph-sub{color:#85C1E9}
 .es-pdf1{font:700 11.5px inherit;padding:7px 14px;border-radius:8px;border:1.5px solid var(--brand,#167E75);background:transparent;color:var(--brand,#167E75);cursor:pointer}
 .es-pdf1:hover{background:var(--brand,#167E75);color:#fff}
 .esx-w{max-height:420px;overflow:auto;margin:6px 0 14px;border:1px solid rgba(214,69,69,.35);border-radius:8px}
+#skAsk.bulk-ask{max-width:380px;border:2px solid #C0392B!important}
+#skAsk.bulk-ask .ba-c{display:inline-block;margin-top:5px;font-size:11.5px;color:#922B21}
+#skAsk.bulk-ask .ok{background:#C0392B!important;color:#fff!important}
+#regBlocks .reg-b[data-p="WY_CLEAN"] .wyc-x{display:none!important}
+#regBlocks .reg-b[data-p="WY_CLEAN"] th.wyc-15{background:#117A65!important;color:#fff!important}
+.wyc-yn{display:inline-block;min-width:34px;text-align:center;font-weight:800;font-size:10.5px;padding:2px 9px;border-radius:9px}
+.wyc-yn.y{background:rgba(31,157,85,.16);color:#1E8449;box-shadow:inset 0 0 0 1.5px rgba(31,157,85,.55)}
+.wyc-yn.n{background:rgba(214,69,69,.15);color:#C0392B;box-shadow:inset 0 0 0 1.5px rgba(214,69,69,.55)}
+#ccBlock{margin-bottom:16px;overflow:hidden;border:1.5px solid #117A65}
+#ccBlock .cc-h{cursor:pointer;background:#0E5E4E!important;color:#fff}
+#ccBlock .cc-h h2{display:flex;align-items:center;gap:8px}
+#ccBlock .cc-tg{font-size:12px;opacity:.85}
+.cc-badge{background:#fff;color:#0E5E4E;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:800}
+.cc-sum{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+.cc-sum em{font-style:normal;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:9px;background:rgba(255,255,255,.14)}
+.cc-sum em.ip{color:#F9D88B}.cc-sum em.dl{color:#9AE6B4}.cc-sum em.y{color:#9AE6B4}.cc-sum em.n{color:#F5A9A9}
+.cc-empty{padding:18px;font-size:12px;color:var(--tx2,#666);text-align:center}
+.cc-t{width:100%;border-collapse:collapse;font-size:11.5px}
+.cc-t thead th{background:#117A65;color:#fff;font-weight:700;padding:8px;text-align:left;white-space:nowrap}
+.cc-t td{padding:7px 8px;border-bottom:1px solid var(--ln,#e6ecec);white-space:nowrap;cursor:cell}
+.cc-t td.cc-ct{white-space:normal;max-width:220px;font-size:10.5px;color:var(--tx2,#555)}
+.cc-t td.cc-ro,.cc-t td.rg-n{cursor:default}
+.cc-t tr.bk-on td{background:var(--brandS,#E2F1EF)}
+.cc-ty{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;background:rgba(17,122,101,.12);color:#117A65}
+.cc-st{font-size:10px;font-weight:800;padding:2px 8px;border-radius:9px}
+.cc-st.ip{background:rgba(242,169,59,.18);color:#B9770E}.cc-st.dl{background:rgba(31,157,85,.16);color:#1E8449}
+.cc-back{border:1px solid var(--ln2,#ccc);background:transparent;color:var(--tx2,#555);border-radius:6px;cursor:pointer;padding:2px 8px;font-size:12px}
+.cc-back:hover{border-color:#C0392B;color:#C0392B}
+.cc-send{margin-inline-start:8px;font:700 11.5px inherit;padding:5px 12px;border-radius:8px;border:0;background:#117A65;color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4847,7 +4876,8 @@ var engKeys=[];           // the rows shown in the statement box: {eng, proj, ke
 var engPick={};           // row key → {drawing id: true}: the lines ticked (none ticked = the whole range)
 var engLast={};           // row key → the line ticked last (for shift-click)
 function engRowKey(eng,proj){ return eng+'\u0001'+proj; }
-function engProjOk(d){ var f=wipEl('efProj'); return !f||!f.value||projOf(d)===f.value; }
+function engProjOk(d){ if(projOf(d)==='WY_CLEAN') return false;   // clean copies are not paid per drawing
+  var f=wipEl('efProj'); return !f||!f.value||projOf(d)===f.value; }
 function engDates(){
   var dt=function(id){ var v=wipEl(id).value; return wipDateOk(v)?v:''; };
   return {d1:dt('efDateFrom'),d2:dt('efDateTo'),by:wipEl('efDateBy').value||'received_date'};
@@ -4889,7 +4919,7 @@ function engStatement(eng,proj){
   var pk=engPick[key]||{}, chosen=pay.filter(function(d){ return pk[d.id]; });
   return {eng:eng,proj:proj,key:key,list:list,nx:nx,chosen:chosen.length?chosen:pay,npick:chosen.length,seq:seq,total:all.length,noDate:noDate,hold:hold,notDel:notDel,n1:n1,n2:n2};
 }
-function engRowsOf(eng){ var f=wipEl('efProj'), fj=f?f.value:''; return projList().filter(function(p){ return (!fj||p===fj)&&engOwn(eng,p).length; }); }
+function engRowsOf(eng){ var f=wipEl('efProj'), fj=f?f.value:''; return projList().filter(function(p){ return p!=='WY_CLEAN'&&(!fj||p===fj)&&engOwn(eng,p).length; }); }
 function engRangeText(st){
   var r=engDates(), p=[];
   if(st&&st.npick) p.push(st.npick+' selected drawing'+(st.npick!==1?'s':'')+' of '+st.total);
@@ -7782,6 +7812,7 @@ function cmMarkRegister(){
   Array.prototype.forEach.call(document.querySelectorAll('#regBlocks tr[data-rid]'),function(tr){
     var d=drws.find(function(x){ return String(x.id)===tr.getAttribute('data-rid'); }); if(!d) return;
     var cell=tr.cells[tr.querySelector('td.ph-sub')?8:7]; if(!cell) return;
+    if(projOf(d)==='WY_CLEAN') return;
     var old=cell.querySelector('.cm-b,.cm-btn'); if(old) old.remove();
     var n=cmOpen(d);
     if(n){ cell.insertAdjacentHTML('beforeend',' <span class="cm-b" title="مطلوب فيها كومنتات — Round '+n+'">&#128172; R'+n+'</span>'); return; }
@@ -8861,7 +8892,7 @@ function qaFields(proj){
     {k:'name',label:proj==='PALM_HILLS'?'DRAWING NO.':'BOARD NAME',w:230,req:true}
   ].concat(proj==='PALM_HILLS'?[{k:'submittal',label:'SUBMITTAL NO.',w:250}]:[]).concat([
     {k:'content',label:'CONTENT',w:proj==='PALM_HILLS'?300:200},
-    {k:'status',label:'STATUS',w:150,sel:QA_STATUS},
+    {k:'status',label:'STATUS',w:170,sel:proj==='WY_CLEAN'?WYC_STATUS.concat(QA_STATUS.filter(function(x){ return WYC_STATUS.indexOf(x)<0; })):QA_STATUS},
     {k:'by_eng',label:'BY',w:150}
   ]).concat(proj==='WADI_YAMM'&&wipCodeCol===true?[
     {k:'code',label:'CODE',w:80},
@@ -9254,7 +9285,8 @@ function regCellIndex(td){ var tr=td.parentNode, c=0; for(var i=0;i<tr.cells.len
 function regChoices(spec,d){
   if(spec.opts) return spec.opts.map(function(o){ return o[1]; });
   var cnt={}, add=function(v,n){ v=wn(v); if(!v) return; var k=spec.up?v.toUpperCase():v; cnt[k]=(cnt[k]||0)+(n||1); };
-  if(spec.k==='status') (typeof WIP_STATUSES!=='undefined'?WIP_STATUSES:[]).forEach(function(s){ add(s,1000); });
+  if(spec.k==='status'&&projOf(d)!=='WY_CLEAN') (typeof WIP_STATUSES!=='undefined'?WIP_STATUSES:[]).forEach(function(s){ add(s,1000); });
+  if(spec.k==='status'&&projOf(d)==='WY_CLEAN') WYC_STATUS.forEach(function(s,i){ add(s,9000-i*10); });
   if(spec.k==='by_eng'){ (engNames||[]).forEach(function(n){ add(n,0); }); drws.forEach(function(x){ wipEngList(x.by_eng).forEach(function(n){ add(n); }); }); }
   else if(spec.int){ var pj2=projOf(d); add('0',0); drws.forEach(function(x){ if(projOf(x)===pj2&&x[spec.k]) add(String(x[spec.k])); }); }
   else { var pj=projOf(d); drws.forEach(function(x){ if(projOf(x)===pj) add(x[spec.k]); }); }
@@ -9284,7 +9316,9 @@ document.addEventListener('dblclick',function(e){
   var tr=td.closest('tr[data-rid]'); if(!tr) return;
   if(td.querySelector('.reg-ed')) return;
   var ci0=regCellIndex(td); if(!td.getAttribute('data-ek')&&tr.querySelector('td.ph-sub')){ if(td.classList.contains('ph-sub')) return; if(ci0>6) ci0--; }
-  var ek=td.getAttribute('data-ek'), spec=ek?REG_KEY[ek]:REG_EDIT[ci0]; if(!spec) return;
+  var ek=td.getAttribute('data-ek'); if(!ek&&td.closest('#ccBlock')) return;   // clean-copy table: only its data-ek cells
+  var spec=ek?REG_KEY[ek]:REG_EDIT[ci0]; if(!spec) return;
+  if(spec.k==='paid'){ var dd=drws.find(function(x){ return String(x.id)===String(tr.getAttribute('data-rid')); }); if(dd&&projOf(dd)==='WY_CLEAN') spec={k:'paid',opts:[['paid','Yes'],['unpaid','No']]}; }
   var id=tr.getAttribute('data-rid'), d=drws.find(function(x){ return String(x.id)===String(id); }); if(!d) return;
   e.preventDefault();
   regCbHide();
@@ -9321,9 +9355,14 @@ document.addEventListener('dblclick',function(e){
       // The board name/number stays per-row (unique), so it never propagates.
       var ids=[id];
       if(spec.k!=='name' && typeof skSel!=='undefined' && skSel[id] && typeof skSelIds==='function' && skSelIds().length>1){ ids=skSelIds(); }
-      ids.forEach(function(x){ var p={}; p[spec.k]=patchV; wipSave(x,p); });
-      if(ids.length>1) showToast('اتعدّل في '+ids.length+' لوحة');
-      if(spec.k==='by_eng'&&typeof saveNewEng==='function'&&patchV) try{ saveNewEng(patchV); }catch(x){}
+      var go=function(list){
+        list.forEach(function(x){ var p={}; p[spec.k]=patchV; wipSave(x,p); });
+        if(list.length>1) showToast('اتعدّل في '+list.length+' لوحة');
+        if(spec.k==='by_eng'&&typeof saveNewEng==='function'&&patchV) try{ saveNewEng(patchV); }catch(x){}
+        regEd=null; regAfterEdit();
+      };
+      if(ids.length>1){ bulkAsk(td,ids,spec.k,patchV).then(function(all){ go(all?ids:[id]); }); return; }
+      go(ids); return;
     }
     regEd=null; regAfterEdit();
   }
@@ -9361,6 +9400,11 @@ function wipSelTargets(id){
 }
 function wipBulkEcho(srcId,field,val,read){
   var ids=wipSelTargets(srcId); if(ids.length<2) return 0;
+  if(!wipBulkEcho.ok){
+    var a=document.querySelector('#wipBody tr[data-id="'+srcId+'"]')||document.body;
+    bulkAsk(a,ids,field,val,true).then(function(all){ if(!all) return; wipBulkEcho.ok=true; try{ wipBulkEcho(srcId,field,val,read); }finally{ wipBulkEcho.ok=false; } });
+    return 0;
+  }
   var n=0;
   ids.forEach(function(tid){
     if(String(tid)===String(srcId)) return;
@@ -9463,6 +9507,12 @@ function wyTpPatch(d,tp,src){
   return p;
 }
 function wyApply(list,mk){
+  if(list.length>1&&!wyApply.ok){
+    var td=document.querySelector('#regBlocks .wy-ed, #invRowList .wy-ed'); td=td&&td.closest('td');
+    var p0=mk(list[0])||{}, k=Object.keys(p0)[0]||'';
+    bulkAsk(td||document.body,list.map(function(d){ return d.id; }),k,p0[k]).then(function(all){ wyApply.ok=true; try{ wyApply(all?list:list.slice(0,1),mk); }finally{ wyApply.ok=false; } });
+    return;
+  }
   var n=0;
   list.forEach(function(d){ var p=mk(d); if(!p) return; var ch=Object.keys(p).some(function(k){ return String(d[k]===undefined?null:d[k])!==String(p[k]); }); if(ch){ wipSave(d.id,p); n++; } });
   if(list.length>1&&n) showToast('اتعدّل في '+list.length+' لوحة');
@@ -9978,6 +10028,218 @@ function engOutTable(items){
   });
   return h+'</tbody></table></div>';
 }
+// ══════════════════════════════════════════
+//  SAFETY: before one edit is copied to several ticked rows, say how many and what — and wait for a yes.
+//  "لأ" (or Enter / Esc / a click outside) = only the row being edited. Enter never confirms here.
+// ══════════════════════════════════════════
+var BULK_LBL={status:'Status',by_eng:'By (المهندس)',paid:'Paid',invoice:'Invoice',type:'Type',plot:'Plot',zone:'Zone',level:'Level',content:'Content',code:'Code',tp:'Typicality %',price:'Price',start_date:'Start',target_date:'Target',received_date:'Received',r1r:'R1 Recv',r1p:'R1 Reply',r2r:'R2 Recv',r2p:'R2 Reply'};
+function bulkAsk(anchor,ids,field,val,othersOnly){
+  return new Promise(function(done){
+    var list=ids.map(function(x){ return drws.find(function(d){ return String(d.id)===String(x); }); }).filter(Boolean), n=list.length;
+    var cnt={}; if(field==='status') list.forEach(function(d){ var s=wipStatus(d)||'NOT STARTED'; if(s!==String(val||'').toUpperCase()) cnt[s]=(cnt[s]||0)+1; });
+    var v=field==='paid'?({paid:'100% Paid',half:'50% Paid',unpaid:'Unpaid'}[val]||val):(val===null||val===''?'(فاضي)':val);
+    var old=document.getElementById('skAsk'); if(old&&old.__done) old.__done(false);
+    var el=document.createElement('div'); el.id='skAsk'; el.setAttribute('dir','rtl'); el.className='bulk-ask';
+    el.innerHTML='<p>&#9888;&#65039; هتغيّر <b>'+escHtml(BULK_LBL[field]||field)+'</b> لـ <b dir="ltr">'+escHtml(String(v))+'</b> في <b style="color:#C0392B">'+n+' لوحة</b> متحددين مع بعض.'
+      +(Object.keys(cnt).length?'<br><span class="ba-c">هيتغير منهم: '+Object.keys(cnt).map(function(k){ return '<b>'+cnt[k]+' '+escHtml(k)+'</b>'; }).join(' · ')+'</span>':'')
+      +'<small>'+(othersOnly?'«لأ» = اللوحة اللي عدّلتها بس.':'«لأ» = اللوحة اللي بتعدّلها بس.')+' لو مش قاصد تحدد كل ده، دوس لأ وبعدين Esc يلغي التحديد.</small></p>'
+      +'<div><button type="button" class="ok">طبّق على الـ '+n+' لوحة</button><button type="button" class="no">لأ — اللوحة دي بس</button></div>';
+    document.body.appendChild(el);
+    var r=(anchor&&anchor.getBoundingClientRect)?anchor.getBoundingClientRect():{left:innerWidth/2,width:0,top:innerHeight/2,bottom:innerHeight/2};
+    var w=el.offsetWidth, h=el.offsetHeight;
+    el.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,innerWidth-w-8))+'px';
+    el.style.top=(r.bottom+8+h>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px';
+    function end(v){ if(!el.parentNode) return; el.parentNode.removeChild(el); document.removeEventListener('pointerdown',out,true); document.removeEventListener('keydown',key,true); done(v); }
+    function out(e){ if(!el.contains(e.target)) end(false); }
+    function key(e){ if(e.key==='Escape'||e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); end(false); } }
+    el.__done=end;
+    el.querySelector('.ok').onclick=function(e){ e.stopPropagation(); end(true); };
+    el.querySelector('.no').onclick=function(e){ e.stopPropagation(); end(false); };
+    setTimeout(function(){ document.addEventListener('pointerdown',out,true); document.addEventListener('keydown',key,true); el.querySelector('.no').focus(); },60);
+  });
+}
+// select-all on a big table: say how many were ticked
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.classList&&e.target.classList.contains('bk-all')?e.target:null; if(!a||!a.checked) return;
+  setTimeout(function(){ var n=Object.keys(skSel).length; if(n>1) showToast('اتحدد '+n+' لوحة — أي تعديل هيسألك الأول قبل ما يتطبق عليهم. Esc يلغي التحديد.'); },50);
+});
+// ══════════════════════════════════════════
+//  WADI YAMM CLEAN COPY — its own register table: Plot · Zone · Level · Type · Board Name · Content · Status · By.
+//  No Paid, no rounds/comments, no invoice / code / typicality / price, not in the engineers' payment.
+//  Status: CLEAN COPY UPDATED / UPDATED (or anything typed).
+// ══════════════════════════════════════════
+var WYC_STATUS=['CLEAN COPY UPDATED','UPDATED','IN PROGRESS','NOT STARTED','HOLD'];
+function wycHideCols(){
+  var b=document.querySelector('#regBlocks .reg-b[data-p="WY_CLEAN"]'); if(!b) return;
+  var t=b.querySelector('table'); if(!t||!t.tHead) return;
+  // header: Round 1 / Round 2 (group + leaves) and Paid
+  Array.prototype.forEach.call(t.tHead.querySelectorAll('th'),function(th){
+    var tx=(th.getAttribute('data-cf')||th.firstChild&&th.firstChild.nodeValue||'').trim();
+    if(/^Round [12]$/.test(tx)||th.classList.contains('g1')||th.classList.contains('g2')) th.classList.add('wyc-x');
+    if(tx==='Paid'||tx==='15% Paid'){ if(th.firstChild&&th.firstChild.nodeType===3) th.firstChild.nodeValue='15% Paid'; th.classList.add('wyc-15'); }
+  });
+  // body: cells 9…15 (R1 ×3, R2 ×3, Paid)
+  Array.prototype.forEach.call(t.tBodies[0]?t.tBodies[0].rows:[],function(tr){
+    if(!tr.getAttribute('data-rid')) return;
+    for(var i=9;i<=14&&i<tr.cells.length;i++) tr.cells[i].classList.add('wyc-x');
+    // the Paid cell = "did we get the 15% for this clean copy?" — Yes (green) / No (red)
+    var c=tr.cells[15], d=drws.find(function(x){ return String(x.id)===tr.getAttribute('data-rid'); });
+    if(c&&d){ var y=d.paid==='paid'; c.innerHTML='<span class="wyc-yn '+(y?'y':'n')+'">'+(y?'Yes':'No')+'</span>'; c.title='15% Paid — اضغط للتعديل'; }
+  });
+}
+(function(){
+  var r0=renderRegister;
+  renderRegister=function(){ var x=r0.apply(this,arguments); try{ wycHideCols(); }catch(e){ console.error(e); } return x; };
+  if(typeof splitLoad==='function'){ var s0=splitLoad; splitLoad=async function(){
+    var y=await s0.apply(this,arguments);
+    try{
+      if(false&&!PROJECT_CONFIG.WY_CLEAN&&(!navigator.webdriver||window.__seedWYC)){   // replaced by the linked Clean Copy table
+        var w=PROJECT_CONFIG.WADI_YAMM||{};
+        PROJECT_CONFIG.WY_CLEAN={label:'WADI YAMM CLEAN COPY',col1:w.col1||'Plot',col2:w.col2||'Zone',color:'#117A65',filterField:'project_id',filterVal:'WY_CLEAN',price:null};
+        if(typeof projSave==='function'&&projDb===true) await projSave('WY_CLEAN',PROJECT_CONFIG.WY_CLEAN);
+        if(typeof projBadgePaint==='function') projBadgePaint();
+        if(typeof render==='function') render();
+      }
+    }catch(e){}
+    return y;
+  }; }
+})();
+// ══════════════════════════════════════════
+//  WADI YAMM CLEAN COPY (linked, not copied): a WADI YAMM drawing "sent to Clean Copy" leaves the WADI YAMM register
+//  table and shows in the Clean Copy table above it — same drawing, so its invoice, engineer statement and totals
+//  stay exactly as they were. The clean copy has its own: CC Status (IN PROGRESS / DELIVERED), date, 15% Paid.
+//  Stored in wip_watch: project_id='__CC__', plot = drawing id, level = JSON {st, dt, p15}.
+// ══════════════════════════════════════════
+var CC_KEY='__CC__', CC={}, CC_ROWS={};
+var CC_ST=['IN PROGRESS','DELIVERED'];
+function ccOn(d){ return !!(d&&CC[String(d.id)]); }
+async function ccLoad(){
+  try{ var r=await supabase.from('wip_watch').select('*').eq('project_id',CC_KEY); if(r.error) return;
+    CC={}; CC_ROWS={};
+    (r.data||[]).forEach(function(x){ var id=wn(x.plot); if(!id) return; var o={}; try{ o=JSON.parse(x.level||'{}')||{}; }catch(e){} CC[id]={st:o.st||'IN PROGRESS',dt:o.dt||'',p15:!!o.p15}; CC_ROWS[id]=x.id; });
+  }catch(e){}
+}
+async function ccSave(id,o){
+  id=String(id); var json=JSON.stringify({st:o.st,dt:o.dt,p15:!!o.p15});
+  if(CC_ROWS[id]){ var r=await supabase.from('wip_watch').update({level:json}).eq('id',CC_ROWS[id]); return r&&r.error?r.error.message:null; }
+  var ins=await supabase.from('wip_watch').insert({project_id:CC_KEY,plot:id,level:json,created_by:wipMe()}).select().single();
+  if(ins.error) return ins.error.message; CC_ROWS[id]=ins.data.id; return null;
+}
+async function ccDrop(id){ id=String(id); var rid=CC_ROWS[id]; delete CC[id]; delete CC_ROWS[id]; if(rid) try{ await supabase.from('wip_watch').delete().eq('id',rid); }catch(e){} }
+function ccToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+// send the ticked WADI YAMM drawings up to the Clean Copy table
+async function ccSend(){
+  var ids=skSelIds().filter(function(id){ var d=drws.find(function(x){ return String(x.id)===String(id); }); return d&&projOf(d)==='WADI_YAMM'&&!ccOn(d); });
+  if(!ids.length){ showToast('حدد اللوح من جدول وادي يم الأول (علامة ✓ جنب الرقم)',true); return; }
+  var b=document.querySelector('.cc-send'); var ok=await skAsk(b||document.body,'هتطلّع <b>'+ids.length+' لوحة</b> لجدول <b>WADI YAMM CLEAN COPY</b>؟<small>هتختفي من جدول وادي يم وتظهر فوق. الإنفويس ومستخلص المهندس بتوعها زي ما هما.</small>','⬆ طلّعها');
+  if(!ok) return;
+  var bad=0, t=ccToday();
+  for(var i=0;i<ids.length;i++){ var o={st:'IN PROGRESS',dt:t,p15:false}; CC[String(ids[i])]=o; var e=await ccSave(ids[i],o); if(e){ bad++; delete CC[String(ids[i])]; } }
+  skSel={}; skBkPaint();
+  showToast(bad?'خطأ — '+bad+' لوحة ماتحفظتش':'✓ '+ids.length+' لوحة في الـ Clean Copy',!!bad);
+  renderRegister();
+}
+async function ccBack(ids){
+  for(var i=0;i<ids.length;i++) await ccDrop(ids[i]);
+  showToast('↩ رجعت '+ids.length+' لوحة لجدول وادي يم'); renderRegister();
+}
+var ccOpenK='sustra_cc_open';
+function ccIsOpen(){ if(navigator.webdriver&&!window.__regCollapse) return true; try{ return localStorage.getItem(ccOpenK)==='1'; }catch(e){ return false; } }
+function ccHtml(){
+  var list=drws.filter(ccOn).sort(function(a,b){ return (a.num||0)-(b.num||0); });
+  var cfg=projCfg('WADI_YAMM'), n=list.length, ip=0, dl=0, y=0;
+  list.forEach(function(d){ var c=CC[String(d.id)]; if(c.st==='DELIVERED') dl++; else ip++; if(c.p15) y++; });
+  var open=ccIsOpen();
+  var h='<div class="chdr cc-h"><span class="cc-tg">'+(open?'&#9662;':'&#9656;')+'</span><h2>Drawing Register — <span class="cc-badge">WADI YAMM CLEAN COPY</span> <small>'+n+' drawings</small></h2>'
+    +'<span class="cc-sum"><em class="ip">'+ip+' In progress</em><em class="dl">'+dl+' Delivered</em><em class="y">15%: '+y+' Yes</em><em class="n">'+(n-y)+' No</em></span></div>';
+  if(!open) return h;
+  if(!n) return h+'<div class="cc-empty">مفيش لوح هنا لسه — من جدول وادي يم تحت: حدد اللوح (✓) ودوس <b>«⬆ ابعت للـ Clean Copy»</b>.</div>';
+  h+='<div class="tw"><table class="cc-t"><thead><tr><th>#</th><th>'+escHtml(cfg.col1||'Plot')+'</th><th>'+escHtml(cfg.col2||'Zone')+'</th><th>Level</th><th>Type</th><th>Board Name</th><th>Content</th><th>CC Status</th><th>By</th><th>Invoice</th><th>CC Date</th><th>15% Paid</th><th></th></tr></thead><tbody>';
+  list.forEach(function(d,i){
+    var c=CC[String(d.id)], id=escHtml(String(d.id));
+    h+='<tr data-rid="'+id+'"><td class="rg-n">'+(i+1)+'</td>'
+      +'<td data-ek="plot">'+escHtml(d.plot||'-')+'</td><td data-ek="zone">'+escHtml(d.zone||'-')+'</td><td data-ek="level">'+escHtml(d.level||'-')+'</td>'
+      +'<td data-ek="type"><span class="cc-ty">'+escHtml(d.type||'-')+'</span></td><td data-ek="name"><b>'+escHtml(d.name||'-')+'</b></td><td data-ek="content" class="cc-ct">'+escHtml(d.content||'-')+'</td>'
+      +'<td class="cc-c" data-cc="st"><span class="cc-st '+(c.st==='DELIVERED'?'dl':'ip')+'">'+escHtml(c.st)+'</span></td>'
+      +'<td data-ek="by_eng">'+escHtml(d.by_eng||'-')+'</td>'
+      +'<td class="cc-ro">'+((d.invoice||0)>0?'INV-'+d.invoice:'-')+'</td>'
+      +'<td class="cc-c" data-cc="dt">'+(c.dt?fd(c.dt):'-')+'</td>'
+      +'<td class="cc-c" data-cc="p15"><span class="wyc-yn '+(c.p15?'y':'n')+'">'+(c.p15?'Yes':'No')+'</span></td>'
+      +'<td class="cc-ro"><button type="button" class="cc-back" title="رجّعها لجدول وادي يم">&#8617;</button></td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function ccPaint(){
+  var rb=document.getElementById('regBlocks'); if(!rb) return;
+  var wy=rb.querySelector('.reg-b[data-p="WADI_YAMM"]');
+  var box=document.getElementById('ccBlock');
+  if(!wy){ if(box) box.remove(); return; }
+  if(!box){ box=document.createElement('div'); box.id='ccBlock'; box.className='card cc-b'; }
+  if(box.nextSibling!==wy||box.parentNode!==wy.parentNode) wy.parentNode.insertBefore(box,wy);
+  if(regEd&&box.querySelector('.reg-ed')) return;
+  box.innerHTML=ccHtml();
+  // WADI YAMM table: its clean-copy drawings are shown above, not here
+  var hid=0;
+  Array.prototype.forEach.call(wy.querySelectorAll('tbody tr[data-rid]'),function(tr){ var d=drws.find(function(x){ return String(x.id)===tr.getAttribute('data-rid'); }); if(ccOn(d)){ tr.parentNode.removeChild(tr); hid++; } });
+  var sm=wy.querySelector('.chdr h2 small'); if(sm&&hid){ var m=/(\d+)/.exec(sm.textContent); if(m) sm.textContent=(+m[1]-hid)+' drawings · '+hid+' في الـ Clean Copy'; }
+  var hd=wy.querySelector('.chdr');
+  if(hd&&!hd.querySelector('.cc-send')){ var b=document.createElement('button'); b.type='button'; b.className='cc-send'; b.innerHTML='&#11014; ابعت للـ Clean Copy'; b.title='حدد اللوح (✓) وبعدين دوس هنا'; b.onclick=function(e){ e.stopPropagation(); ccSend(); }; hd.appendChild(b); }
+  try{ skMarkRegister(); }catch(e){}
+  try{ if(typeof cfScan==='function') cfScan(); }catch(e){}
+  try{ skBkSync(); }catch(e){}
+}
+// header click = open / close; ↩ = back to WADI YAMM (ticked rows together)
+document.addEventListener('click',function(e){
+  var t=e.target; if(!t||!t.closest) return;
+  var bk=t.closest('#ccBlock .cc-back');
+  if(bk){ e.stopPropagation(); var id=bk.closest('tr').getAttribute('data-rid'), ids=[id];
+    if(skSel[id]&&skSelIds().length>1) ids=skSelIds().filter(function(x){ return !!CC[String(x)]; });
+    skAsk(bk,'ترجّع <b>'+ids.length+' لوحة</b> لجدول وادي يم؟<small>بيانات الـ Clean Copy بتاعتها (الحالة، التاريخ، الـ 15%) هتتمسح.</small>','↩ رجّعها').then(function(ok){ if(ok) ccBack(ids); });
+    return; }
+  var hh=t.closest('#ccBlock .cc-h'); if(hh&&!t.closest('button')){ try{ localStorage.setItem(ccOpenK,ccIsOpen()?'0':'1'); }catch(x){} ccPaint(); }
+},true);
+// CC Status / CC Date / 15% Paid — one click to edit; ticked rows take the same change (after asking)
+function ccMenu(td,opts,cb){
+  var old=document.getElementById('ccMenu'); if(old) old.remove();
+  var m=document.createElement('div'); m.id='ccMenu'; m.className='reg-cb';
+  m.innerHTML=opts.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+escHtml(o[1])+'</button>'; }).join('');
+  document.body.appendChild(m);
+  var r=td.getBoundingClientRect(); m.style.left=(r.left+window.pageXOffset)+'px'; m.style.top=(r.bottom+3+window.pageYOffset)+'px'; m.style.minWidth=Math.max(r.width,140)+'px';
+  var close=function(){ m.remove(); document.removeEventListener('pointerdown',out,true); };
+  var out=function(e){ if(!m.contains(e.target)) close(); };
+  setTimeout(function(){ document.addEventListener('pointerdown',out,true); },30);
+  m.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b) return; close(); cb(opts[+b.getAttribute('data-i')][0]); });
+}
+async function ccApply(td,field,val){
+  var id=td.closest('tr').getAttribute('data-rid'), ids=[id];
+  if(skSel[id]&&skSelIds().length>1) ids=skSelIds().filter(function(x){ return !!CC[String(x)]; });
+  if(ids.length>1){ var all=await bulkAsk(td,ids,{st:'CC Status',dt:'CC Date',p15:'15% Paid'}[field]||field,field==='p15'?(val?'Yes':'No'):val); if(!all) ids=[id]; }
+  var bad=0;
+  for(var i=0;i<ids.length;i++){ var c=CC[String(ids[i])]; if(!c) continue; var o=Object.assign({},c); o[field]=val; CC[String(ids[i])]=o; if(await ccSave(ids[i],o)) bad++; }
+  if(bad) showToast('خطأ — '+bad+' لوحة ماتحفظتش',true); else if(ids.length>1) showToast('اتعدّل في '+ids.length+' لوحة');
+  ccPaint();
+}
+document.addEventListener('click',function(e){
+  var td=e.target.closest?e.target.closest('#ccBlock td.cc-c'):null; if(!td||td.querySelector('input')) return;
+  e.stopPropagation();
+  var f=td.getAttribute('data-cc'), id=td.closest('tr').getAttribute('data-rid'), c=CC[String(id)]; if(!c) return;
+  if(f==='st') ccMenu(td,CC_ST.map(function(s){ return [s,s]; }),function(v){ ccApply(td,'st',v); });
+  else if(f==='p15') ccMenu(td,[[true,'Yes — خدنا الـ 15%'],[false,'No — لسه']],function(v){ ccApply(td,'p15',v); });
+  else if(f==='dt'){
+    td.innerHTML='<input type="date" class="reg-ed" style="min-width:120px"/>'; var inp=td.querySelector('input'); inp.value=c.dt||''; inp.focus();
+    var done=false, go=function(save){ if(done) return; done=true; if(save&&inp.value!==(c.dt||'')) ccApply(td,'dt',inp.value); else ccPaint(); };
+    inp.addEventListener('change',function(){ go(true); }); inp.addEventListener('blur',function(){ go(true); });
+    inp.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ ev.preventDefault(); go(false); } });
+  }
+},true);
+(function(){
+  // no separate "clean copy" project any more — the clean-copy table is built from WADI YAMM drawings
+  var r0=renderRegister;
+  renderRegister=function(){ var x=r0.apply(this,arguments); try{ ccPaint(); }catch(e){ console.error(e); } return x; };
+  if(typeof splitLoad==='function'){ var s0=splitLoad; splitLoad=async function(){ var y=await s0.apply(this,arguments); await ccLoad(); try{ ccPaint(); }catch(e){} return y; }; }
+  // the comment-round button, the cell decorations and the generic position-based editor are not for this table
+  if(typeof cmMarkRegister==='function'){ var m0=cmMarkRegister; cmMarkRegister=function(){ var b=document.getElementById('ccBlock'), p=b&&b.parentNode, nx=b&&b.nextSibling; if(b) b.remove(); try{ return m0.apply(this,arguments); }finally{ if(b&&p) p.insertBefore(b,nx); } }; }
+})();
 // ══════════════════════════════════════════
 //  START
 // ══════════════════════════════════════════
