@@ -966,6 +966,14 @@ html.sk-dk #regBlocks td.ph-sub{color:#85C1E9}
 .cc-back{border:1px solid var(--ln2,#ccc);background:transparent;color:var(--tx2,#555);border-radius:6px;cursor:pointer;padding:2px 8px;font-size:12px}
 .cc-back:hover{border-color:#C0392B;color:#C0392B}
 .cc-send{margin-inline-start:8px;font:700 11.5px inherit;padding:5px 12px;border-radius:8px;border:0;background:#117A65;color:#fff;cursor:pointer}
+.cci-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:10px}
+.cci-sw{display:inline-flex;border:1px solid var(--ln2,#ccc);border-radius:8px;overflow:hidden;margin-inline-start:10px}
+.cci-sw button{border:0;background:transparent;padding:5px 11px;font:700 11px inherit;cursor:pointer;color:var(--tx2,#555)}
+.cci-sw button.on{background:#117A65;color:#fff}
+.cci-pr{display:inline-flex;gap:6px;margin-inline-start:auto}.cci-pr .btn{font-size:11.5px}
+.cci-e{font-size:12px;color:var(--tx2,#666);padding:10px}
+.cci-t td.cci-p{cursor:pointer}
+#vInv.cc-mode .pv{display:none!important}
 </style>
 </head>
 <body>
@@ -1495,7 +1503,9 @@ User 2:
       <input type="number" id="invNum" min="0" max="99" value="1" style="width:100px;padding:8px;border:1.5px solid #D5E5E2;border-radius:6px;font-size:16px;font-weight:700;text-align:center"/>
       <button class="btn bt" onclick="loadInvoiceRows()" style="font-size:12px">Load Drawings</button>
       <button class="btn" style="background:#C0392B;color:#fff;font-size:12px" onclick="document.getElementById('invNum').value=0;loadInvoiceRows()">🔴 Not in Invoice</button>
+      <button class="btn" id="ccInvBtn" style="background:#117A65;color:#fff;font-size:12px" onclick="ccInvOpen()">🧾 Clean Copy</button>
     </div>
+    <div id="ccInvArea" style="display:none"></div>
     <div id="invRowsArea" style="display:none">
       <div class="pdiv"></div>
       <div class="psect">Columns to include:</div>
@@ -4297,6 +4307,8 @@ async function wipTeamLoad(){
     wipTeamOther=[];      // every project is loaded already
   }catch(e){}
 }
+// a drawing sent up to the Clean Copy keeps its engineer busy until its clean-copy status is DELIVERED
+function ccBusy(d){ try{ var c=(typeof CC!=='undefined')&&CC[String(d.id)]; return !!(c&&c.st!=='DELIVERED'); }catch(e){ return false; } }
 function wipTeamData(){
   var all={}, busy={}, off={};
   wipTeamOff.forEach(function(o){ off[wipOffKey(o.name)]=o.name; });
@@ -4307,7 +4319,7 @@ function wipTeamData(){
   function take(d,proj){
     var list=wipEngList(d.by_eng);
     list.forEach(reg);
-    if(wipStatus(d)!=='IN PROGRESS') return;
+    if(wipStatus(d)!=='IN PROGRESS'&&!ccBusy(d)) return;
     list.forEach(function(n){ (busy[key(n)]=busy[key(n)]||[]).push({d:d,proj:proj}); });
     // the engineers inside any "…team" on this task count as busy too (same members on all the team's work)
     if(typeof wipTmOf==='function') list.filter(wipIsTeam).forEach(function(tn){
@@ -7215,7 +7227,7 @@ function skMarkTeam(){
     var nm=c.querySelector('.tm-name');
     if(nm&&!nm.querySelector('.tm-wa')){
       var w=document.createElement('button'); w.type='button'; w.className='tm-wa'; w.title='ابعتله شغله الحالي على واتساب'; w.innerHTML=SK_WA_IC;
-      w.onclick=function(e){ e.stopPropagation(); skWaOpen(n,drws.filter(function(d){ return wipStatus(d)==='IN PROGRESS'&&wipEngList(d.by_eng).indexOf(n)>=0; }),'list'); };
+      w.onclick=function(e){ e.stopPropagation(); skWaOpen(n,drws.filter(function(d){ return (wipStatus(d)==='IN PROGRESS'||ccBusy(d))&&wipEngList(d.by_eng).indexOf(n)>=0; }),'list'); };
       nm.appendChild(w);
     }
   });
@@ -10125,6 +10137,7 @@ async function ccSave(id,o){
   var ins=await supabase.from('wip_watch').insert({project_id:CC_KEY,plot:id,level:json,created_by:wipMe()}).select().single();
   if(ins.error) return ins.error.message; CC_ROWS[id]=ins.data.id; return null;
 }
+if(true){ var ccS0=ccSave; ccSave=async function(){ var e=await ccS0.apply(this,arguments); try{ wipTeamRender(); }catch(x){} return e; }; var ccD0=ccDrop; ccDrop=async function(){ var e=await ccD0.apply(this,arguments); try{ wipTeamRender(); }catch(x){} return e; }; }
 async function ccDrop(id){ id=String(id); var rid=CC_ROWS[id]; delete CC[id]; delete CC_ROWS[id]; if(rid) try{ await supabase.from('wip_watch').delete().eq('id',rid); }catch(e){} }
 function ccToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // send the ticked WADI YAMM drawings up to the Clean Copy table
@@ -10236,10 +10249,75 @@ document.addEventListener('click',function(e){
   // no separate "clean copy" project any more — the clean-copy table is built from WADI YAMM drawings
   var r0=renderRegister;
   renderRegister=function(){ var x=r0.apply(this,arguments); try{ ccPaint(); }catch(e){ console.error(e); } return x; };
-  if(typeof splitLoad==='function'){ var s0=splitLoad; splitLoad=async function(){ var y=await s0.apply(this,arguments); await ccLoad(); try{ ccPaint(); }catch(e){} return y; }; }
+  if(typeof splitLoad==='function'){ var s0=splitLoad; splitLoad=async function(){ var y=await s0.apply(this,arguments); await ccLoad(); try{ ccPaint(); }catch(e){} try{ wipTeamRender(); }catch(e){} return y; }; }
   // the comment-round button, the cell decorations and the generic position-based editor are not for this table
   if(typeof cmMarkRegister==='function'){ var m0=cmMarkRegister; cmMarkRegister=function(){ var b=document.getElementById('ccBlock'), p=b&&b.parentNode, nx=b&&b.nextSibling; if(b) b.remove(); try{ return m0.apply(this,arguments); }finally{ if(b&&p) p.insertBefore(b,nx); } }; }
 })();
+// ══════════════════════════════════════════
+//  ORASCOM INVOICE → "Clean Copy": every clean-copy drawing with its 15% (Paid / Unpaid), and a PDF of the unpaid
+//  ones or of all. A click on the 15% cell switches it.
+// ══════════════════════════════════════════
+var ccInvOnly=true;
+function ccInvRows(){ return drws.filter(ccOn).filter(function(d){ return !ccInvOnly||!CC[String(d.id)].p15; }).sort(function(a,b){ return (a.num||0)-(b.num||0); }); }
+function ccInvOpen(){
+  var a=document.getElementById('ccInvArea'), r=document.getElementById('invRowsArea'); if(!a) return;
+  if(a.style.display!=='none'&&a.getAttribute('data-on')){ a.style.display='none'; a.removeAttribute('data-on'); var v0=document.getElementById('vInv'); if(v0) v0.classList.remove('cc-mode'); return; }
+  if(r) r.style.display='none';
+  a.style.display='block'; a.setAttribute('data-on','1'); ccInvPaint();
+  var v=document.getElementById('vInv'); if(v) v.classList.add('cc-mode');
+}
+function ccInvPaint(){
+  var a=document.getElementById('ccInvArea'); if(!a||a.style.display==='none') return;
+  var all=drws.filter(ccOn), paid=all.filter(function(d){ return CC[String(d.id)].p15; }).length, list=ccInvRows(), cfg=projCfg('WADI_YAMM');
+  var h='<div class="pdiv"></div><div class="cci-h" dir="rtl"><b>Clean Copy</b> — '+all.length+' لوحة: <span class="wyc-yn y">'+paid+' Paid</span> <span class="wyc-yn n">'+(all.length-paid)+' Unpaid</span>'
+    +'<span class="cci-sw"><button type="button" data-o="1" class="'+(ccInvOnly?'on':'')+'">الـ Unpaid بس</button><button type="button" data-o="0" class="'+(ccInvOnly?'':'on')+'">كله</button></span>'
+    +'<span class="cci-pr"><button type="button" class="btn" data-p="u" style="background:#C0392B;color:#fff">&#128424; PDF الـ Unpaid ('+(all.length-paid)+')</button><button type="button" class="btn bt" data-p="a">&#128424; PDF كله ('+all.length+')</button></span></div>';
+  if(!all.length) h+='<p class="cci-e">مفيش لوح في الـ Clean Copy لسه — من الـ Drawing Register: حدد لوح وادي يم ودوس «⬆ ابعت للـ Clean Copy».</p>';
+  else if(!list.length) h+='<p class="cci-e">&#10003; كل لوح الـ Clean Copy خدنا الـ 15% بتاعها.</p>';
+  else {
+    h+='<div class="esx-w" style="border-color:#117A65"><table class="ivk-t cci-t" dir="ltr"><thead><tr><th>#</th><th>'+escHtml(cfg.col1||'Plot')+'</th><th>'+escHtml(cfg.col2||'Zone')+'</th><th>Level</th><th>Type</th><th>Board Name</th><th>Content</th><th>CC Status</th><th>CC Date</th><th>Invoice</th><th>15% Paid</th></tr></thead><tbody>';
+    list.forEach(function(d,i){ var c=CC[String(d.id)];
+      h+='<tr data-rid="'+escHtml(String(d.id))+'"><td class="ivk-n"><input type="checkbox" class="bk-ck"/> '+(i+1)+'</td><td>'+escHtml(d.plot||'-')+'</td><td>'+escHtml(d.zone||'-')+'</td><td>'+escHtml(d.level||'-')+'</td><td>'+escHtml(d.type||'-')+'</td>'
+        +'<td><b>'+escHtml(d.name||'-')+'</b></td><td>'+escHtml(d.content||'-')+'</td><td><span class="cc-st '+(c.st==='DELIVERED'?'dl':'ip')+'">'+escHtml(c.st)+'</span></td>'
+        +'<td>'+(c.dt?fd(c.dt):'-')+'</td><td>'+((d.invoice||0)>0?'INV-'+d.invoice:'-')+'</td>'
+        +'<td class="cci-p" title="اضغط عشان تغيّرها"><span class="wyc-yn '+(c.p15?'y':'n')+'">'+(c.p15?'Paid':'Unpaid')+'</span></td></tr>'; });
+    h+='</tbody></table></div>';
+  }
+  a.innerHTML=h;
+  try{ skBkSync(); }catch(e){}
+}
+document.addEventListener('click',async function(e){
+  var t=e.target; if(!t||!t.closest||!t.closest('#ccInvArea')) return;
+  var sw=t.closest('.cci-sw button'); if(sw){ ccInvOnly=sw.getAttribute('data-o')==='1'; ccInvPaint(); return; }
+  var pr=t.closest('.cci-pr button'); if(pr){ ccInvPdf(pr.getAttribute('data-p')==='u'); return; }
+  var td=t.closest('td.cci-p'); if(td){
+    var id=td.closest('tr').getAttribute('data-rid'), c=CC[String(id)]; if(!c) return;
+    var ids=[id]; if(skSel[id]&&skSelIds().length>1) ids=skSelIds().filter(function(x){ return !!CC[String(x)]; });
+    var v=!c.p15;
+    if(ids.length>1&&!(await bulkAsk(td,ids,'15% Paid',v?'Paid':'Unpaid'))) ids=[id];
+    for(var i=0;i<ids.length;i++){ var o=Object.assign({},CC[String(ids[i])]); o.p15=v; CC[String(ids[i])]=o; await ccSave(ids[i],o); }
+    showToast(ids.length>1?'اتعدّل في '+ids.length+' لوحة':(v?'✓ Paid':'Unpaid'));
+    ccInvPaint(); try{ ccPaint(); }catch(x){}
+  }
+});
+function ccInvPdf(unpaidOnly){
+  var list=drws.filter(ccOn).filter(function(d){ return !unpaidOnly||!CC[String(d.id)].p15; }).sort(function(a,b){ return (a.num||0)-(b.num||0); });
+  if(!list.length){ showToast(unpaidOnly?'مفيش لوح Unpaid':'مفيش لوح في الـ Clean Copy',true); return; }
+  var cfg=projCfg('WADI_YAMM'), now=new Date(), ds=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear();
+  var paid=list.filter(function(d){ return CC[String(d.id)].p15; }).length;
+  var rows=list.map(function(d,i){ var c=CC[String(d.id)];
+    return '<tr style="background:'+(i%2?'#fff':'#F2F8F6')+'"><td style="text-align:center;font-weight:700">'+(i+1)+'</td><td>'+escHtml(d.plot||'-')+'</td><td>'+escHtml(d.zone||'-')+'</td><td>'+escHtml(d.level||'-')+'</td><td>'+escHtml(d.type||'-')+'</td>'
+      +'<td style="font-weight:700;white-space:nowrap">'+escHtml(d.name||'-')+'</td><td class="wrap" style="font-size:7px;color:#555">'+escHtml(d.content||'-')+'</td>'
+      +'<td style="font-size:7px;font-weight:800">'+escHtml(c.st)+'</td><td style="white-space:nowrap">'+(c.dt?fd(c.dt):'-')+'</td>'
+      +'<td style="font-size:7.5px;font-weight:800;color:'+(c.p15?'#1E8449':'#C0392B')+'">'+(c.p15?'Paid':'Unpaid')+'</td></tr>'; }).join('');
+  var title='Clean Copy 15% — '+(unpaidOnly?'Unpaid':'All')+' — WADI YAMM';
+  var body='<div class="sec-title">'+escHtml(title)+'<span class="sec-badge">'+list.length+' drawings</span>'+(unpaidOnly?'':'<span style="float:right;font-size:8px;font-weight:600">Paid '+paid+' · Unpaid '+(list.length-paid)+'</span>')+'</div>'
+    +'<table><thead><tr><th class="gp" style="width:1%">#</th><th class="gp">'+escHtml(cfg.col1||'Plot')+'</th><th class="gp">'+escHtml(cfg.col2||'Zone')+'</th><th class="gp">Level</th><th class="gp">Type</th><th class="gs">Board Name</th><th class="gp">Content</th><th class="gs">CC Status</th><th class="gp">CC Date</th><th class="gm">15% Paid</th></tr></thead><tbody>'+rows+'</tbody>'
+    +'<tfoot><tr><td colspan="30" class="tot">TOTAL: '+list.length+' CLEAN COPY DRAWINGS'+(unpaidOnly?' — 15% NOT PAID YET':'')+'</td></tr></tfoot></table>';
+  openWin(document.getElementById('sLogo').src,'',ds,title,body);
+}
+// the Load / Not-in-Invoice buttons bring the normal invoice view back
+(function(){ if(typeof loadInvoiceRows==='function'){ var l0=loadInvoiceRows; loadInvoiceRows=function(){ var a=document.getElementById('ccInvArea'); if(a){ a.style.display='none'; a.removeAttribute('data-on'); } var vv=document.getElementById('vInv'); if(vv) vv.classList.remove('cc-mode'); return l0.apply(this,arguments); }; } })();
 // ══════════════════════════════════════════
 //  START
 // ══════════════════════════════════════════
