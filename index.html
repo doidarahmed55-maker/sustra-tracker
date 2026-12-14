@@ -974,6 +974,33 @@ html.sk-dk #regBlocks td.ph-sub{color:#85C1E9}
 .cci-e{font-size:12px;color:var(--tx2,#666);padding:10px}
 .cci-t td.cci-p{cursor:pointer}
 #vInv.cc-mode .pv{display:none!important}
+
+#engSum,html.sk-dk #engSum{background:transparent!important;border:0!important;padding:0!important}
+.es-eh{display:flex;align-items:center;gap:10px;margin:18px 0 8px;padding:0 2px}
+.es-eh:first-of-type{margin-top:4px}
+.es-av{width:38px;height:38px;border-radius:50%;background:#0D7C6E;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none}
+.es-eh b{font-size:17px;display:block}.es-eh small{font-size:11px;opacity:.8;display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.es-eh em{font-style:normal;color:#fff;border-radius:10px;padding:1px 8px;font-size:10px;font-weight:800;direction:ltr}
+.es-blk{border:1.5px solid var(--pc);border-radius:12px;overflow:hidden;margin:0 0 18px;background:rgba(255,255,255,.6);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+html.sk-dk .es-blk{background:rgba(255,255,255,.03)}
+.es-bh{background:var(--pc);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 14px}
+.es-bt small{display:block;font-size:10px;opacity:.85;font-weight:700}.es-bt b{font-size:16px;letter-spacing:.5px}
+.es-be{margin-inline-start:auto;font-weight:700;font-size:12px;opacity:.9}
+.es-bh .es-pdf1{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:7px;padding:6px 12px;font-weight:700;cursor:pointer}
+.es-bh .es-pdf1:hover{background:rgba(255,255,255,.3)!important}
+.es-cards{display:flex;gap:10px;padding:12px 14px 4px;flex-wrap:wrap}
+.es-c{flex:1;min-width:210px;border:1px solid rgba(127,140,141,.3);border-radius:9px;padding:9px 12px;background:rgba(127,140,141,.06)}
+.es-c>small{display:block;font-size:10.5px;font-weight:800;opacity:.7;margin-bottom:6px}
+.es-c em{display:block;font-style:normal;font-size:10.5px;opacity:.7;margin-top:6px;line-height:1.5}
+.es-ct0{flex:.55;min-width:140px;text-align:center}.es-ct0 b{font-size:34px;color:var(--pc);line-height:1.1;display:block}
+.es-sts{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.es-sts div{display:flex;align-items:center;justify-content:space-between;direction:ltr}
+.es-sts span{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:8px}.es-sts b{font-size:14px}
+.es-cp{flex:1.3}.es-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(127,140,141,.2);margin-bottom:6px;direction:ltr}.es-bar i{display:block;height:100%}
+.es-pl div{display:flex;align-items:center;gap:6px;font-size:12px;padding:1px 0}.es-pl i{width:9px;height:9px;border-radius:2px;flex:none}.es-pl span{font-size:10px;opacity:.65}.es-pl b{margin-inline-start:auto;font-size:15px;direction:ltr}
+.es-blk .es-row{padding:8px 14px;border-bottom:0;border-top:1px dashed rgba(127,140,141,.35);margin-top:8px}
+.es-rl{font-weight:800;font-size:12px;color:#fff;background:var(--pc);border-radius:6px;padding:3px 9px}
+.es-blk .es-tb{margin:0 14px 10px}
+.es-outw{margin:0 14px 12px}.es-outw:empty{display:none}
 </style>
 </head>
 <body>
@@ -4975,14 +5002,48 @@ function engSummary(){
   var h='<div id="engRg" class="es-rg"></div>';
   engKeys.forEach(function(row,i){
     var r=engR[row.key]||{}, eng=row.eng, pc=projCfg(row.proj);
-    h+='<div class="es-row" data-i="'+i+'"><b>'+escHtml(eng)+'</b><span class="es-pj" style="background:'+pc.color+'">'+escHtml(pc.label)+'</span>'
+    var mine=engKeys.filter(function(x){ return x.eng===eng; }), k=mine.indexOf(row);
+    // one header per engineer (before his first project)
+    if(k===0) h+='<div class="es-eh"><span class="es-av">'+escHtml((eng||'?').trim().charAt(0).toUpperCase())+'</span><div><b dir="ltr">'+escHtml(eng)+'</b><small>'
+      +(mine.length>1?'شغال في '+mine.length+' مشاريع: ':'مشروع: ')+mine.map(function(x,j){ var c2=projCfg(x.proj); return '<em style="background:'+c2.color+'">'+(mine.length>1?(j+1)+' · ':'')+escHtml(c2.label)+'</em>'; }).join('')+'</small></div></div>';
+    h+='<div class="es-blk" style="--pc:'+(pc.color||'#1A7A6E')+'" data-i="'+i+'">'
+      +'<div class="es-bh"><div class="es-bt"><small>'+(mine.length>1?'مشروع '+(k+1)+' من '+mine.length:'المشروع')+'</small><b dir="ltr">'+escHtml(pc.label)+'</b></div>'
+      +'<span class="es-be" dir="ltr">'+escHtml(eng)+'</span>'
+      +'<button type="button" class="es-pdf1" onclick="engPdfOne('+i+')">&#128424; PDF مستخلص '+escHtml(eng)+' — '+escHtml(pc.label)+'</button></div>'
+      +'<div class="es-sumc"></div>'
+      +'<div class="es-row" data-i="'+i+'"><span class="es-rl">المستخلص</span>'
       +'<label>من لوحة رقم <input type="number" min="1" class="es-in" data-k="n1" value="'+escHtml(r.n1||'')+'" placeholder="1" oninput="engRowIn(this)"/></label>'
       +'<label>لحد <input type="number" min="1" class="es-in" data-k="n2" value="'+escHtml(r.n2||'')+'" oninput="engRowIn(this)"/></label>'
       +'<span class="es-stat"></span></div><div class="es-tb" data-i="'+i+'"></div>'
-      +'<div class="es-pdf1w"><button type="button" class="es-pdf1" onclick="engPdfOne('+i+')">&#128424; PDF مستخلص '+escHtml(eng)+' — '+escHtml(pc.label)+' بس</button></div>';
+      +'<div class="es-outw"></div></div>';
   });
   box.innerHTML=h+'<div id="engFoot"></div>';
   engStats();
+}
+// summary of one engineer in one project: total · by status · paid / unpaid in drawings (share × paid %) — no money
+var ES_ST_ORDER=['DELIVERED','DELIVERED AFTER COMMENTS','RECEIVED','IN PROGRESS','NOT STARTED','HOLD'];
+function esU(v){ v=Math.round(v*100)/100; var w=Math.floor(v+1e-9), f=Math.round((v-w)*100), fr={0:'',50:'½',25:'¼',75:'¾'}[f]; if(fr===undefined) return String(+v.toFixed(2)); return (w||!fr?String(w):'')+fr; }
+function engSumCards(st,eng){
+  var all=st.chosen.concat(st.hold||[],st.notDel||[]);
+  if(!all.length) return '';
+  var cnt={}, units=0, paid=0, unpaid=0, notDue=0, nHalf=0, nShare=0;
+  all.forEach(function(d){
+    var s=wipStatus(d)||'NOT STARTED'; cnt[s]=(cnt[s]||0)+1;
+    var v=engShareOf(d,eng); units+=v; if(v!==1) nShare++;
+    if(s.indexOf('DELIVERED')!==0){ notDue+=v; return; }
+    var pf=d.paid==='paid'?1:d.paid==='half'?0.5:0; if(d.paid==='half') nHalf++;
+    paid+=v*pf; unpaid+=v*(1-pf);
+  });
+  var tot=paid+unpaid+notDue||1, bar=function(v,c){ return v>0?'<i style="width:'+(v/tot*100).toFixed(2)+'%;background:'+c+'"></i>':''; };
+  var keys=ES_ST_ORDER.filter(function(k){ return cnt[k]; }).concat(Object.keys(cnt).filter(function(k){ return ES_ST_ORDER.indexOf(k)<0; }));
+  return '<div class="es-cards">'
+    +'<div class="es-c es-ct0"><small>إجمالي اللوح</small><b>'+all.length+'</b><em>'+(Math.abs(units-all.length)>1e-9?'= '+esU(units)+' لوحة بنصيبه':'كل لوحه في المشروع ده')+'</em></div>'
+    +'<div class="es-c"><small>حسب الحالة</small><div class="es-sts">'+keys.map(function(k){ var c=wipStColor(k); return '<div><span style="background:'+c.bg+';color:'+c.fg+'">'+escHtml(k)+'</span><b>'+cnt[k]+'</b></div>'; }).join('')+'</div></div>'
+    +'<div class="es-c es-cp"><small>الدفع (بعدد اللوح)</small><div class="es-bar">'+bar(paid,'#1E8449')+bar(unpaid,'#C0392B')+bar(notDue,'#95A5A6')+'</div>'
+    +'<div class="es-pl"><div><i style="background:#1E8449"></i>Paid<b>'+esU(paid)+'</b></div><div><i style="background:#C0392B"></i>Unpaid <span>(اتسلمت)</span><b>'+esU(unpaid)+'</b></div>'
+    +(notDue>0?'<div><i style="background:#95A5A6"></i>لسه مش مستحقة <span>(مش DELIVERED)</span><b>'+esU(notDue)+'</b></div>':'')+'</div>'
+    +((nHalf||nShare)?'<em>'+(nHalf?nHalf+' لوحة 50% Paid = نص Paid ونص Unpaid. ':'')+(nShare?nShare+' لوحة بفاكتور (×0.5 …) = محسوبة بنصيبه بس.':'')+'</em>':'')+'</div>'
+    +'</div>';
 }
 // the numbers of the box — refreshed without touching the fields being typed in
 function engStats(light){
@@ -4999,21 +5060,23 @@ function engStats(light){
     else{
       h+=(st.npick?'<span class="es-n es-pkn">محدد <b>'+st.npick+'</b> من '+st.list.length+' لوحة · نصيبه '+engShare(sub,eng)+'</span><button type="button" class="es-qc" onclick="engPickClear('+i+')">الغي التحديد</button>'
                   :'<span class="es-n">المستخلص <b>'+sub.length+'</b> لوحة · نصيبه '+engShare(sub,eng)+'</span>')
-        +(st.nx?'<span class="es-n es-nx">'+st.nx+' مش محسوبة</span>':'')
-        +'<span class="bdg bup">Unpaid '+c.unpaid+'</span><span class="bdg bhf">50% '+c.half+'</span><span class="bdg bpd">Paid '+c.paid+'</span>'
-        +(mo.due?'<span class="es-mo">المستحق <b>'+engM(mo.due)+'</b> · اتدفع <b class="g">'+engM(mo.paid)+'</b> · باقي <b class="r">'+engM(mo.due-mo.paid)+'</b></span>':'')
-        +(mo.unpriced&&mo.due?'<span class="es-n es-nx">'+mo.unpriced+' لوحة من غير سعر</span>':'');
+        +(st.nx?'<span class="es-n es-nx">'+st.nx+' مش محسوبة</span>':'');
     }
     // shortcut: start from his first drawing that is not fully paid
     var first=0; engOwn(eng,rk.proj).some(function(d,k){ if(d.paid!=='paid'){ first=k+1; return true; } return false; });
     if(first>1&&st.n1!==first) h+='<button type="button" class="es-q" onclick="engFrom('+i+','+first+')">ابدأ من أول لوحة لسه متدفعتش <span dir="ltr">('+first+')</span></button>';
     row.querySelector('.es-stat').innerHTML=h;
+    var blk=row.closest('.es-blk');
+    if(blk){
+      blk.querySelector('.es-sumc').innerHTML=engSumCards(st,eng);
+      if(!light){ var bo=(st.hold||[]).concat(st.notDel||[]).map(function(d){ return {d:d,eng:eng,proj:rk.proj,no:st.seq[d.id]}; }); blk.querySelector('.es-outw').innerHTML=bo.length?engOutTable(bo,true):''; }
+    }
     if(tbs[i]){ if(!light) tbs[i].innerHTML=engTable(st,r); engPickPaint(tbs[i],st); }
   });
   var n=Object.keys(all).length, rt=engRangeText(null), f='';
   wipEl('engRg').textContent=rt; wipEl('engRg').style.display=rt?'':'none';
   if(noDate) f+='<p class="es-warn">'+noDate+' لوحة ملهاش تاريخ '+ENG_DATES[r.by]+'، فمش داخلة في المستخلص. لو عايزها، شيل التاريخ واستخدم رقم اللوحة.</p>';
-  if(engOut.length) f+=engOutTable(engOut);
+  // (the not-counted drawings now sit inside each project block)
   var anyPick=engKeys.some(function(rk){ return engStatement(rk.eng,rk.proj).npick>0; });
   if(n) f+='<div class="es-act"><span>حالة الدفع للـ '+n+' لوحة '+(anyPick?'المحددة':'دي')+':</span>'
     +'<button type="button" class="btn" style="background:#1E8449;color:#fff" onclick="engMarkPaid(\'paid\')">&#10003; 100% Paid</button>'
@@ -10021,9 +10084,9 @@ document.addEventListener('dblclick',function(e){
 //  ENGINEERS PAYMENT: one table under the statements with every drawing NOT counted yet (HOLD / IN PROGRESS /
 //  RECEIVED / NOT STARTED) — engineer, project, all its data, status and reason. One click on a cell edits it.
 // ══════════════════════════════════════════
-function engOutTable(items){
+function engOutTable(items,one){
   var cnt={}; items.forEach(function(x){ var s=wipStatus(x.d)||'NOT STARTED'; cnt[s]=(cnt[s]||0)+1; });
-  var many=engKeys.length>1||items.some(function(x){ return x.eng!==items[0].eng||x.proj!==items[0].proj; });
+  var many=!one&&engKeys.length>1||!one&&items.some(function(x){ return x.eng!==items[0].eng||x.proj!==items[0].proj; });
   var h='<div class="esx-h" dir="rtl">&#9888;&#65039; <b>'+items.length+' لوحة مش محسوبة</b> في المستخلص: '
     +Object.keys(cnt).map(function(k){ return '<span class="ivk-st bad">'+cnt[k]+' '+escHtml(k)+'</span>'; }).join(' ')
     +'<span class="ivk-tip">اضغط على أي خلية وعدّلها — غيّر الـ Status لـ DELIVERED (أو شيل الـ HOLD) واللوحة تدخل المستخلص.</span></div>';
