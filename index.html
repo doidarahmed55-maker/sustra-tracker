@@ -1001,6 +1001,8 @@ html.sk-dk .es-blk{background:rgba(255,255,255,.03)}
 .es-rl{font-weight:800;font-size:12px;color:#fff;background:var(--pc);border-radius:6px;padding:3px 9px}
 .es-blk .es-tb{margin:0 14px 10px}
 .es-outw{margin:0 14px 12px}.es-outw:empty{display:none}
+
+#regBlocks .qd-x{display:none!important}
 </style>
 </head>
 <body>
@@ -10379,6 +10381,102 @@ function ccInvPdf(unpaidOnly){
 }
 // the Load / Not-in-Invoice buttons bring the normal invoice view back
 (function(){ if(typeof loadInvoiceRows==='function'){ var l0=loadInvoiceRows; loadInvoiceRows=function(){ var a=document.getElementById('ccInvArea'); if(a){ a.style.display='none'; a.removeAttribute('data-on'); } var vv=document.getElementById('vInv'); if(vv) vv.classList.remove('cc-mode'); return l0.apply(this,arguments); }; } })();
+// ══════════════════════════════════════════
+//  QIDDIYA (القدية, KSA) — Retaining Wall RW76: 18 sheets, already delivered. Added once with a button.
+//  Paid for everyone except Ahmed Doidar (unpaid). Few columns: Sheet No. · Sheet Name · Status · By · Paid.
+// ══════════════════════════════════════════
+var QD_DATA=[
+ ['12001','RW76 - BASE SLAB - FOUNDATION REINFORCEMENT PLAN BOTTOM SHEET 01','H'],['12002','RW76 - BASE SLAB - FOUNDATION REINFORCEMENT PLAN BOTTOM SHEET 02','H'],
+ ['12003','RW76 - BASE SLAB - FOUNDATION REINFORCEMENT PLAN TOP SHEET 03','H'],['12004','RW76 - BASE SLAB - FOUNDATION REINFORCEMENT PLAN TOP SHEET 04','H'],
+ ['22001','RW76 - REINFORCEMENT ELEVATION SHEET 05','H'],['22002','RW76 - REINFORCEMENT ELEVATION SHEET 06','D'],['22003','RW76 - REINFORCEMENT ELEVATION SHEET 07','D'],
+ ['22004','RW76 - REINFORCEMENT ELEVATION SHEET 08','D'],['22005','RW76 - REINFORCEMENT ELEVATION SHEET 09','S'],['22006','RW76 - REINFORCEMENT ELEVATION SHEET 10','S'],
+ ['22007','RW76 - REINFORCEMENT ELEVATION SHEET 11','D'],['32001','RW76 - REINFORCEMENT SECTIONS SHEET 12','D'],['32002','RW76 - REINFORCEMENT SECTIONS SHEET 13','D'],
+ ['32003','RW76 - REINFORCEMENT SECTIONS SHEET 14','S'],['90001','RW76 - BAR BENDING SCHEDULES SHEET 15','H'],['90002','RW76 - BAR BENDING SCHEDULES SHEET 16','D'],
+ ['90003','RW76 - BAR BENDING SCHEDULES SHEET 17','S'],['90004','RW76 - BAR BENDING SCHEDULES SHEET 18','S']];
+// the engineers as they are already written in the tracker (else a tidy default)
+function qdEng(c){
+  var pat={H:/hazem|حازم/,D:/doidar|dowidar|duwidar|دويدار/,S:/sayed|سيد/}[c], def={H:'Eng.Hazem',D:'Eng.Ahmed Doidar',S:'Eng.Ahmed Elsayed'}[c];
+  var cnt={}; drws.forEach(function(d){ wipEngList(d.by_eng).forEach(function(n){ n=wn(n); if(n&&!/team$/i.test(n)) cnt[n]=(cnt[n]||0)+1; }); });
+  (engNames||[]).forEach(function(n){ n=wn(n); if(n&&cnt[n]===undefined) cnt[n]=0; });
+  var hit=Object.keys(cnt).filter(function(n){ return pat.test(n.toLowerCase()); });
+  if(c==='S'){ var a=hit.filter(function(n){ return /ahmed|احمد|أحمد/.test(n.toLowerCase()); }); if(a.length) hit=a; }
+  hit.sort(function(a,b){ return cnt[b]-cnt[a]; });
+  return hit[0]||def;
+}
+function qdRecs(){
+  var E={H:qdEng('H'),D:qdEng('D'),S:qdEng('S')};
+  return QD_DATA.map(function(x,i){
+    var t=/BASE SLAB/.test(x[1])?'BASE SLAB':/ELEVATION/.test(x[1])?'ELEVATION':/SECTIONS/.test(x[1])?'SECTIONS':'BBS';
+    return {num:i+1,project_id:'QIDDIYA',plot:'RW76',zone:'RETAINING WALL',level:'',type:t,name:'QRRC131-SAJ-DRW-SDW-STR-03-W76-'+x[0],content:x[1],
+      status:'DELIVERED',ns:false,by_eng:E[x[2]],paid:x[2]==='D'?'unpaid':'paid',notes:'',link:'',
+      r1r:null,r1p:null,r1nc:false,r2r:null,r2p:null,r2nc:false,r3r:null,r3p:null,r3nc:false};
+  });
+}
+var qdBusy=false;
+async function qdImport(btn){
+  if(qdBusy) return;
+  if(projDrws('QIDDIYA').length){ showToast('لوح القدية متسجلة بالفعل'); return; }
+  qdBusy=true; btn.disabled=true; dataEpoch++; wipPending++; setSyncStatus('loading');
+  var bad='', made=0;
+  try{
+    var r=await supabase.from('drawings').insertMany(qdRecs());
+    if(r.error) bad=r.error.message||'error'; else (r.data||[]).forEach(function(d){ drws.push(d); made++; });
+  }catch(e){ bad=(e&&e.message)||String(e); }
+  wipPending--; dataEpoch++; setSyncStatus(bad?'off':'on'); qdBusy=false; btn.disabled=false;
+  showToast(bad?'خطأ — '+bad:'✓ اتسجلت '+made+' لوحة — QIDDIYA (RW76)',!!bad);
+  render(); try{ if(typeof buildEngCards==='function'&&document.getElementById('vEng').style.display==='block') buildEngCards(); }catch(e){}
+}
+function qdImportBtn(){
+  var b=document.querySelector('#regBlocks .reg-b[data-p="QIDDIYA"]'); if(!b) return;
+  var chdr=b.querySelector('.chdr'); if(!chdr) return;
+  var w=chdr.querySelector('.qd-imp');
+  if(projDrws('QIDDIYA').length){ if(w) w.remove(); return; }
+  if(w) return;
+  w=document.createElement('button'); w.type='button'; w.className='ph-imp qd-imp';
+  w.textContent='⬇ سجّل لوح RW76 ('+QD_DATA.length+')';
+  w.onclick=function(e){ e.stopPropagation(); var me=this;
+    var c={H:0,D:0,S:0}; QD_DATA.forEach(function(x){ c[x[2]]++; });
+    skAsk(me,'هسجّل <b>'+QD_DATA.length+' لوحة</b> Retaining Wall RW76 — كلها <b>DELIVERED</b>:<small dir="ltr" style="display:block;text-align:left">'
+      +escHtml(qdEng('H'))+' — '+c.H+' · Paid<br>'+escHtml(qdEng('S'))+' — '+c.S+' · Paid<br>'+escHtml(qdEng('D'))+' — '+c.D+' · Unpaid</small>','سجّل')
+      .then(function(ok){ if(ok) qdImport(me); }); };
+  chdr.appendChild(w);
+}
+// few columns in this project's table: hide Plot / Zone / Level, the comment rounds, and anything empty-by-design
+function qdCols(){
+  var b=document.querySelector('#regBlocks .reg-b[data-p="QIDDIYA"]'); if(!b) return;
+  var t=b.querySelector('table'); if(!t||!t.tHead) return;
+  var hide={}, row=t.tHead.rows[t.tHead.rows.length-1], col=0;
+  // work out leaf column positions from the last header row + spanning cells of the first
+  var top=t.tHead.rows[0], idx=0, map=[];
+  Array.prototype.forEach.call(top.cells,function(th){
+    var tx=(th.getAttribute('data-cf')||th.textContent||'').trim(), span=+th.colSpan||1, rs=+th.rowSpan||1;
+    if(/^(Round [123]|Project ID|Plot|Zone|Level|STRUCTURE|ELEMENT|Notes|Link)/i.test(tx)) th.classList.add('qd-x');
+    if(/Board Name/i.test(tx)&&th.firstChild&&th.firstChild.nodeType===3) th.firstChild.nodeValue='Sheet No.';
+    if(/^Content/i.test(tx)&&th.firstChild&&th.firstChild.nodeType===3) th.firstChild.nodeValue='Sheet Name';
+    for(var k=0;k<span;k++) map.push({x:th.classList.contains('qd-x'),grp:rs===1&&span>1});
+  });
+  if(t.tHead.rows.length>1) Array.prototype.forEach.call(t.tHead.rows[1].cells,function(th){ th.classList.add('qd-x'); });   // round sub-headers
+  Array.prototype.forEach.call(t.tBodies[0]?t.tBodies[0].rows:[],function(tr){
+    if(!tr.getAttribute('data-rid')) return;
+    for(var i=0;i<tr.cells.length&&i<map.length;i++) if(map[i].x) tr.cells[i].classList.add('qd-x');
+  });
+}
+(function(){
+  var r0=renderRegister;
+  renderRegister=function(){ var x=r0.apply(this,arguments); try{ qdImportBtn(); qdCols(); }catch(e){ console.error(e); } return x; };
+  if(typeof cfApply==='function'){ var c0=cfApply; cfApply=function(){ var y=c0.apply(this,arguments); try{ qdCols(); }catch(e){} return y; }; }
+  if(typeof splitLoad==='function'){ var s0=splitLoad; splitLoad=async function(){
+    var y=await s0.apply(this,arguments);
+    try{
+      if(!PROJECT_CONFIG.QIDDIYA&&(!navigator.webdriver||window.__seedQD)){
+        PROJECT_CONFIG.QIDDIYA={label:'QIDDIYA',col1:'STRUCTURE',col2:'ELEMENT',color:'#B9770E',filterField:'project_id',filterVal:'QIDDIYA',price:null};
+        if(typeof projSave==='function'&&projDb===true) await projSave('QIDDIYA',PROJECT_CONFIG.QIDDIYA);
+        if(typeof projBadgePaint==='function') projBadgePaint();
+      }
+    }catch(e){}
+    return y;
+  }; }
+})();
 // ══════════════════════════════════════════
 //  START
 // ══════════════════════════════════════════
