@@ -5030,8 +5030,7 @@ function engSumCards(st,eng){
   all.forEach(function(d){
     var s=wipStatus(d)||'NOT STARTED'; cnt[s]=(cnt[s]||0)+1;
     var v=engShareOf(d,eng); units+=v; if(v!==1) nShare++;
-    if(s.indexOf('DELIVERED')!==0){ notDue+=v; return; }
-    var pf=d.paid==='paid'?1:d.paid==='half'?0.5:0; if(d.paid==='half') nHalf++;
+    var pf=d.paid==='paid'?1:d.paid==='half'?0.5:0; if(d.paid==='half') nHalf++;   // by what is marked, whatever the status
     paid+=v*pf; unpaid+=v*(1-pf);
   });
   var tot=paid+unpaid+notDue||1, bar=function(v,c){ return v>0?'<i style="width:'+(v/tot*100).toFixed(2)+'%;background:'+c+'"></i>':''; };
@@ -5040,8 +5039,7 @@ function engSumCards(st,eng){
     +'<div class="es-c es-ct0"><small>إجمالي اللوح</small><b>'+all.length+'</b><em>'+(Math.abs(units-all.length)>1e-9?'= '+esU(units)+' لوحة بنصيبه':'كل لوحه في المشروع ده')+'</em></div>'
     +'<div class="es-c"><small>حسب الحالة</small><div class="es-sts">'+keys.map(function(k){ var c=wipStColor(k); return '<div><span style="background:'+c.bg+';color:'+c.fg+'">'+escHtml(k)+'</span><b>'+cnt[k]+'</b></div>'; }).join('')+'</div></div>'
     +'<div class="es-c es-cp"><small>الدفع (بعدد اللوح)</small><div class="es-bar">'+bar(paid,'#1E8449')+bar(unpaid,'#C0392B')+bar(notDue,'#95A5A6')+'</div>'
-    +'<div class="es-pl"><div><i style="background:#1E8449"></i>Paid<b>'+esU(paid)+'</b></div><div><i style="background:#C0392B"></i>Unpaid <span>(اتسلمت)</span><b>'+esU(unpaid)+'</b></div>'
-    +(notDue>0?'<div><i style="background:#95A5A6"></i>لسه مش مستحقة <span>(مش DELIVERED)</span><b>'+esU(notDue)+'</b></div>':'')+'</div>'
+    +'<div class="es-pl"><div><i style="background:#1E8449"></i>Paid<b>'+esU(paid)+'</b></div><div><i style="background:#C0392B"></i>Unpaid<b>'+esU(unpaid)+'</b></div></div>'
     +((nHalf||nShare)?'<em>'+(nHalf?nHalf+' لوحة 50% Paid = نص Paid ونص Unpaid. ':'')+(nShare?nShare+' لوحة بفاكتور (×0.5 …) = محسوبة بنصيبه بس.':'')+'</em>':'')+'</div>'
     +'</div>';
 }
@@ -6846,8 +6844,8 @@ function dupGroups(){
     var a=keys[i], b=keys[j];
     if(dupTeam(a)!==dupTeam(b)) continue;                   // "X team" is not the same as "X"
     var s=a.length<b.length?a:b, l=s===a?b:a, near=false;
-    if(s.length>=3&&l.indexOf(s+' ')===0&&l.split(' ').length===s.split(' ').length+1) near=true;   // Ehab / Ehab Bayoumi
-    else if(s.length>=6&&Math.abs(a.length-b.length)<=2&&engLev(a,b)<=(s.length>=10?2:1)) near=true;
+    // a first name and a longer name (Ehab / Ehab Bayoumi) are DIFFERENT engineers — never offered as the same
+    if(s.length>=6&&Math.abs(a.length-b.length)<=2&&engLev(a,b)<=(s.length>=10?2:1)) near=true;
     if(near){ par[f(a)]=f(b); maybe[a]=maybe[b]=true; }
   }
   var G={};
