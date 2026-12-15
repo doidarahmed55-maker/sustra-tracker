@@ -8904,8 +8904,9 @@ var regKindAdd='';
 //  rows appear only when you click it open. Which ones are open is remembered in this browser.
 // ══════════════════════════════════════════
 function regKeyOf(b){ return b.getAttribute('data-p')+(b.getAttribute('data-kind')?'\u0001'+b.getAttribute('data-kind'):''); }
-function regOpenSet(){ try{ var a=JSON.parse(localStorage.getItem('sustra_reg_open')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-function regOpenSave(a){ try{ localStorage.setItem('sustra_reg_open',JSON.stringify(a)); }catch(e){} }
+var REG_OPEN=[];   // which tables are open — this visit only: every load / refresh starts with all of them closed
+function regOpenSet(){ return REG_OPEN.slice(); }
+function regOpenSave(a){ REG_OPEN=(a||[]).slice(); }
 function regIsOpen(k){ if(navigator.webdriver&&!window.__regCollapse) return true; return regOpenSet().indexOf(k)>=0; }
 function regToggle(b,force){
   var k=regKeyOf(b), open=regOpenSet(), want=force===undefined?(open.indexOf(k)<0):force;
@@ -9236,7 +9237,7 @@ async function qaSave(){
     }
     if(proj==='PALM_HILLS'){ var sm=Object.assign({},(PROJECT_CONFIG.PALM_HILLS||{}).subm||{}), chg=false; QA.rows.forEach(function(r){ var v=wn(r.plot), sb=wn(r.submittal); if(v&&sb&&sm[v]!==sb){ sm[v]=sb; chg=true; } }); if(chg) await projSave('PALM_HILLS',{subm:sm}); }
     showToast('✓ اتحفظ — '+(ins.length?ins.length+' جديدة':'')+(ins.length&&upd.length?' · ':'')+(upd.length?upd.length+' تعديل':'')+(!ins.length&&!upd.length?'مفيش تغيير':''));
-    if(typeof regToggle==='function'){ var b=document.querySelector('#regBlocks .reg-b[data-p="'+proj+'"]'); if(b) regToggle(b,true); }
+    if(typeof regToggle==='function'){ var b=QA.kind&&document.querySelector('#regBlocks .reg-b[data-p="'+proj+'"][data-kind="'+QA.kind.replace(/"/g,'\\"')+'"]')||document.querySelector('#regBlocks .reg-b[data-p="'+proj+'"]'); if(b) regToggle(b,true); }
     qaClose();
     if(typeof render==='function') render();
   }catch(e){ showToast('خطأ — ماتحفظش: '+(e.message||e),true); btn.disabled=false; btn.textContent='✓ احفظ الكل'; }
@@ -10220,7 +10221,7 @@ async function ccBack(ids){
   showToast('↩ رجعت '+ids.length+' لوحة لجدول وادي يم'); renderRegister();
 }
 var ccOpenK='sustra_cc_open';
-function ccIsOpen(){ if(navigator.webdriver&&!window.__regCollapse) return true; try{ return localStorage.getItem(ccOpenK)==='1'; }catch(e){ return false; } }
+function ccIsOpen(){ if(navigator.webdriver&&!window.__regCollapse) return true; return !!window.__ccOpen; }
 function ccHtml(){
   var list=drws.filter(ccOn).sort(function(a,b){ return (a.num||0)-(b.num||0); });
   var cfg=projCfg('WADI_YAMM'), n=list.length, ip=0, dl=0, y=0;
@@ -10272,7 +10273,7 @@ document.addEventListener('click',function(e){
     if(skSel[id]&&skSelIds().length>1) ids=skSelIds().filter(function(x){ return !!CC[String(x)]; });
     skAsk(bk,'ترجّع <b>'+ids.length+' لوحة</b> لجدول وادي يم؟<small>بيانات الـ Clean Copy بتاعتها (الحالة، التاريخ، الـ 15%) هتتمسح.</small>','↩ رجّعها').then(function(ok){ if(ok) ccBack(ids); });
     return; }
-  var hh=t.closest('#ccBlock .cc-h'); if(hh&&!t.closest('button')){ try{ localStorage.setItem(ccOpenK,ccIsOpen()?'0':'1'); }catch(x){} ccPaint(); }
+  var hh=t.closest('#ccBlock .cc-h'); if(hh&&!t.closest('button')){ window.__ccOpen=!ccIsOpen(); ccPaint(); }
 },true);
 // CC Status / CC Date / 15% Paid — one click to edit; ticked rows take the same change (after asking)
 function ccMenu(td,opts,cb){
